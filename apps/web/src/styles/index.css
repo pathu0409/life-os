@@ -1,0 +1,514 @@
+@import "tailwindcss";
+
+/* packages/core lives outside this app's Vite root, so Tailwind's automatic
+   content detection never sees the Tailwind class strings baked into
+   colorPresets.ts (e.g. "bg-emerald-500"). Without this, every preset color
+   silently fails to generate — swatches/cards render unstyled.
+   The path is relative to THIS file: styles -> src -> web -> apps -> repo root,
+   so it needs four levels, not three. */
+@source "../../../../packages/core/src/**/*.{ts,tsx}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `font-sans` must mean the app's font. Tailwind's default stack is the
+   system font (Segoe UI on Windows), and the exported homework picture —
+   which carried `font-sans` — came out in Segoe UI instead of Inter. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+}
+
+/*
+  ───────────────────────────────────────────────────────────────────────────
+  Design tokens — neumorphic
+  ───────────────────────────────────────────────────────────────────────────
+  One surface colour for the page and everything on it. Depth comes only from
+  a pair of shadows: a light one toward the top-left and a dark one toward the
+  bottom-right. Raised things use them outside, pressed things (inputs, the
+  active button, a segmented track) use them inset.
+
+  `--elev-*` keep their names but now mean "raised by N"; `--hairline` is
+  neutralised because a lit edge is already part of the light shadow.
+*/
+:root {
+  color-scheme: light;
+
+  --nm-bg: #e6ebf2;
+  --nm-light: rgb(255 255 255 / 0.95);
+  --nm-dark: rgb(163 177 198 / 0.7);
+  --box-edge: #232b45;
+  --rail-bg: #d9e0f2;
+
+  --elev-1: 3px 3px 7px var(--nm-dark), -3px -3px 7px var(--nm-light);
+  --elev-2: 6px 6px 14px var(--nm-dark), -6px -6px 14px var(--nm-light);
+  --elev-3: 10px 10px 24px var(--nm-dark), -10px -10px 24px var(--nm-light);
+  --elev-4: 16px 16px 38px var(--nm-dark), -14px -14px 34px var(--nm-light);
+  --nm-inset: inset 3px 3px 7px var(--nm-dark), inset -3px -3px 7px var(--nm-light);
+  --nm-inset-deep: inset 5px 5px 11px var(--nm-dark), inset -5px -5px 11px var(--nm-light);
+
+  /* Coloured action: the dark side of the pair takes the action's hue. */
+  --glow-brand: 5px 5px 12px rgb(79 70 229 / 0.4), -5px -5px 12px var(--nm-light);
+  --glow-brand-lg: 7px 7px 16px rgb(79 70 229 / 0.45), -6px -6px 14px var(--nm-light);
+  --glow-emerald: 5px 5px 12px rgb(5 150 105 / 0.38), -5px -5px 12px var(--nm-light);
+  --glow-rose: 5px 5px 12px rgb(225 29 72 / 0.38), -5px -5px 12px var(--nm-light);
+  --glow-amber: 5px 5px 12px rgb(217 119 6 / 0.38), -5px -5px 12px var(--nm-light);
+
+  --hairline: 0 0 0 0 transparent;
+
+  /* A faint convex wash — enough that a large panel is not a dead flat plane. */
+  --surface-wash: linear-gradient(145deg, rgb(255 255 255 / 0.4) 0%, rgb(163 177 198 / 0.08) 100%);
+  --surface-wash-soft: linear-gradient(145deg, rgb(255 255 255 / 0.25) 0%, rgb(163 177 198 / 0.05) 100%);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --nm-bg: #1f2533;
+  --nm-light: rgb(255 255 255 / 0.05);
+  --nm-dark: rgb(8 11 18 / 0.75);
+  --box-edge: #7c88a8;
+  --rail-bg: #2a3350;
+
+  --glow-brand: 5px 5px 12px rgb(67 56 202 / 0.55), -5px -5px 12px var(--nm-light);
+  --glow-brand-lg: 7px 7px 16px rgb(67 56 202 / 0.6), -6px -6px 14px var(--nm-light);
+  --glow-emerald: 5px 5px 12px rgb(4 120 87 / 0.55), -5px -5px 12px var(--nm-light);
+  --glow-rose: 5px 5px 12px rgb(190 18 60 / 0.55), -5px -5px 12px var(--nm-light);
+  --glow-amber: 5px 5px 12px rgb(180 83 9 / 0.55), -5px -5px 12px var(--nm-light);
+
+  --surface-wash: linear-gradient(145deg, rgb(255 255 255 / 0.05) 0%, rgb(0 0 0 / 0.1) 100%);
+  --surface-wash-soft: linear-gradient(145deg, rgb(255 255 255 / 0.03) 0%, rgb(0 0 0 / 0.06) 100%);
+}
+
+/*
+  Every component picks its own white / slate fill through Tailwind utilities.
+  Neumorphism only works when the surface and the page are the SAME colour, so
+  those fills are pulled onto `--nm-bg` here, unlayered so they outrank the
+  utility layer. Translucent fills (`bg-white/80`) and coloured ones are left
+  alone — they carry meaning.
+*/
+body,
+.bg-white,
+.bg-slate-50 {
+  background-color: var(--nm-bg);
+}
+
+.dark .dark\:bg-slate-900,
+.dark .dark\:bg-slate-950 {
+  background-color: var(--nm-bg);
+}
+
+/* Text fields are the one thing that is always pressed IN. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+select,
+textarea {
+  background-color: var(--nm-bg);
+  border-color: transparent;
+  box-shadow: var(--nm-inset);
+  transition: box-shadow 0.18s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  box-shadow: var(--nm-inset-deep), 0 0 0 2px rgb(99 102 241 / 0.45);
+  outline: none;
+}
+
+@layer components {
+  .app-canvas {
+    background-color: var(--nm-bg);
+  }
+
+  /* Large boxes: a heavy navy outline and a hard, un-blurred drop below it
+     (the "chunky" look). !important because components carry their own
+     `border-*` utilities, which would otherwise win. */
+  .surface-1,
+  .surface-2,
+  .surface-3,
+  .surface-overlay {
+    border: 2.5px solid var(--box-edge) !important;
+  }
+
+  .surface-1 {
+    background-image: var(--surface-wash-soft);
+    box-shadow: 0 4px 0 0 var(--box-edge);
+  }
+
+  .surface-2,
+  .surface-3 {
+    background-image: var(--surface-wash);
+    box-shadow: 0 5px 0 0 var(--box-edge);
+  }
+
+  /* Dialogs sit above everything: same outline, a deeper drop. */
+  .surface-overlay {
+    box-shadow: 0 7px 0 0 var(--box-edge);
+  }
+
+  /* The calendar's tool column sits a shade apart from the page. */
+  .rail-surface {
+    background-color: var(--rail-bg);
+  }
+
+  /* On a phone the outline and drop would eat a visible share of the width. */
+  @media (max-width: 639px) {
+    .surface-1,
+    .surface-2,
+    .surface-3,
+    .surface-overlay {
+      border-width: 1.5px !important;
+    }
+
+    .surface-1,
+    .surface-2,
+    .surface-3 {
+      box-shadow: 0 3px 0 0 var(--box-edge);
+    }
+
+    .surface-overlay {
+      box-shadow: 0 4px 0 0 var(--box-edge);
+    }
+  }
+
+  /* Depth without the wash — for a surface whose own tint is the point. */
+  .elev-1 {
+    box-shadow: var(--elev-1);
+  }
+
+  .elev-2 {
+    box-shadow: var(--elev-2);
+  }
+
+  .elev-3 {
+    box-shadow: var(--elev-3);
+  }
+
+  /* Opt-in lift. Kept off by default: a grid where every tile rises on hover is
+     noise, and the calendar cards animate their own transform already. */
+  .lift {
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-3);
+  }
+
+  .lift:active {
+    transform: translateY(0);
+    box-shadow: var(--nm-inset);
+  }
+
+  /*
+    Filled actions: coloured fill, raised by the tinted shadow pair, and
+    pressed IN (inset) while held — the press is the whole feedback.
+  */
+  .btn-brand,
+  .btn-danger,
+  .btn-success,
+  .btn-warn {
+    color: #fff;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
+  }
+
+  .btn-brand {
+    background-image: linear-gradient(145deg, #6366f1 0%, #4f46e5 60%, #4338ca 100%);
+    box-shadow: var(--glow-brand);
+  }
+
+  .btn-danger {
+    background-image: linear-gradient(145deg, #fb7185 0%, #e11d48 60%, #be123c 100%);
+    box-shadow: var(--glow-rose);
+  }
+
+  .btn-success {
+    background-image: linear-gradient(145deg, #34d399 0%, #059669 60%, #047857 100%);
+    box-shadow: var(--glow-emerald);
+  }
+
+  .btn-warn {
+    background-image: linear-gradient(145deg, #fbbf24 0%, #d97706 60%, #b45309 100%);
+    box-shadow: var(--glow-amber);
+  }
+
+  .btn-brand:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled),
+  .btn-success:hover:not(:disabled),
+  .btn-warn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .btn-brand:hover:not(:disabled) {
+    box-shadow: var(--glow-brand-lg);
+  }
+
+  .btn-brand:active:not(:disabled),
+  .btn-danger:active:not(:disabled),
+  .btn-success:active:not(:disabled),
+  .btn-warn:active:not(:disabled) {
+    box-shadow: inset 4px 4px 9px rgb(0 0 0 / 0.3), inset -3px -3px 7px rgb(255 255 255 / 0.12);
+  }
+
+  .btn-brand:disabled {
+    box-shadow: none;
+    filter: saturate(0.6);
+  }
+
+  /* Quiet button: the plain neumorphic key — raised at rest, pressed when held. */
+  .btn-soft {
+    background-color: var(--nm-bg);
+    box-shadow: var(--elev-1);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .btn-soft:hover:not(:disabled) {
+    box-shadow: var(--elev-2);
+  }
+
+  .btn-soft:active:not(:disabled) {
+    box-shadow: var(--nm-inset);
+  }
+
+  /* Segmented control: the track is a groove, the selected pill stands in it. */
+  .seg-track {
+    background-color: var(--nm-bg);
+    box-shadow: var(--nm-inset);
+  }
+
+  .seg-on {
+    background-color: var(--nm-bg);
+    background-image: var(--surface-wash);
+    box-shadow: var(--elev-1);
+  }
+
+  .topbar {
+    background-color: var(--nm-bg);
+    box-shadow: 0 8px 18px -8px var(--nm-dark);
+  }
+
+  /* Icon tile — the small rounded square a section header's icon sits in. */
+  .tile-brand {
+    background-image: linear-gradient(145deg, #818cf8 0%, #4f46e5 100%);
+    box-shadow: var(--glow-brand);
+    color: #fff;
+  }
+
+  .stat-card {
+    background-image: var(--surface-wash-soft);
+    box-shadow: var(--elev-1);
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-2);
+  }
+
+  /* Progress fill sits in a groove (the bar around it is a track). */
+  .meter-fill {
+    background-image: linear-gradient(90deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0) 55%);
+    box-shadow: 1px 1px 3px var(--nm-dark);
+  }
+
+  /* Calendar cards: tinted glow in the card's own colour, set by the component
+     through `--card-glow`. Falls back to a neutral shadow when unset. */
+  .task-card {
+    box-shadow: var(--elev-1);
+    transition:
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .task-card:hover {
+    box-shadow:
+      0 10px 24px -10px var(--card-glow, rgb(15 23 42 / 0.35)),
+      var(--elev-2);
+  }
+}
+
+/*
+  Motion is decoration here — every lift, press and glow has a static state
+  that already carries the meaning, so they can all be dropped wholesale.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .btn-brand,
+  .btn-danger,
+  .btn-success,
+  .btn-warn,
+  .btn-soft,
+  .stat-card,
+  .task-card {
+    transition: none;
+  }
+
+  .lift:hover,
+  .stat-card:hover {
+    transform: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+/* Scrollbars follow the theme and the neumorphic surface. */
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b4c0d2;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Firefox has no ::-webkit pseudo-elements; this is the whole API it offers.
+   Chromium honours scrollbar-color over them, so it must not apply there. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: #b4c0d2 #e6ebf2;
+  }
+
+  .dark * {
+    scrollbar-color: #475569 #1f2533;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn {
+    animation: none;
+  }
+}
+
+/*
+  ───────────────────────────────────────────────────────────────────────────
+  Interaction baseline (web-interface-guidelines)
+  Unlayered on purpose: these must outrank Tailwind's utility layer so they
+  apply to the ~140 call sites without editing each one.
+  ───────────────────────────────────────────────────────────────────────────
+*/
+
+/* Keyboard focus. Text fields keep their own inset ring (see above); every
+   other control gets a visible outline, and only for keyboard users. */
+:where(button, a[href], summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline-offset: 1px;
+}
+
+.dark :where(button, a[href], summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline-color: #a5b4fc;
+}
+
+/* A dialog panel is focused programmatically so screen readers announce it;
+   it is not an interactive control, so it should not draw a ring. */
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
+/* No double-tap-zoom delay, and no grey flash on tap. */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* `transition-all` would also animate layout-affecting and unrelated
+   properties. Narrow it to what the app actually animates. */
+.transition-all {
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity, transform, filter, width, height;
+}
+
+/* Figures line up in columns instead of jittering as digits change. */
+table,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Desktop only: stop the page rubber-banding. Touch devices keep native
+   pull-to-refresh. */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/* Honour the OS "reduce motion" setting everywhere, not just on the classes
+   listed above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tabs in a segmented control already carry their own selected ring; draw the
+   keyboard focus ring flush inside the pill instead of a second one outside. */
+.seg-track button:focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+
+/* A mouse click never leaves a focus ring behind. */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
