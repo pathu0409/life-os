@@ -1,6 +1,8 @@
 {
   // Cloudflare: publish the built web app as static files, no server code.
-  "name": "life-os-pathu",
+  "name": "life-os",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./apps/web/dist",
