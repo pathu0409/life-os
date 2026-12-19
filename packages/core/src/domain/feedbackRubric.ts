@@ -237,8 +237,7 @@ const PROJECT: FeedbackCriterion[] = [
   {
     id: 'homework',
     label: 'Bài tập và tiến độ tại nhà',
-    hint: 'Mức độ hoàn thành công việc được giao và khả năng tiếp tục phát triển dự án tại nhà.',
-    fromHomework: true,
+    hint: 'Tuần này bạn có làm sản phẩm ở nhà không và làm được đến đâu (giáo viên tự chọn, không lấy từ bảng bài tập).',
     levels: [
       'Học viên chưa thực hiện công việc được giao ở nhà, dự án chưa có tiến triển.',
       'Học viên hoàn thành rất ít công việc được giao ở nhà.',

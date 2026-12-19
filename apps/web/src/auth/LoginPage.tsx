@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useSession } from './useSession';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
+import { AuthArtwork } from './AuthArtwork';
+import { rememberedEmail, rememberLogin } from './rememberLogin';
 
 // Supabase auth error `message` strings are in English — translate the ones
 // users actually hit so the failure is legible instead of a raw API string.
@@ -33,7 +35,8 @@ type Mode = 'signin' | 'signup' | 'forgot';
 export function LoginPage() {
   const { signIn, signUp, error, resendConfirmation } = useSession();
   const [mode, setMode] = useState<Mode>('signin');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => rememberedEmail() ?? '');
+  const [remember, setRemember] = useState(() => rememberedEmail() !== null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -48,6 +51,7 @@ export function LoginPage() {
     try {
       if (mode === 'signin') {
         await signIn(email, password);
+        await rememberLogin(remember, email, password);
       } else {
         await signUp(email, password);
         setSignupDone(true);
@@ -70,161 +74,145 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row">
-      <div className="hidden md:flex md:w-1/2 lg:w-3/5 bg-indigo-950 text-white flex-col justify-between p-10 lg:p-16 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-72 h-72 bg-indigo-500/25 rounded-full blur-3xl" />
-        <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-violet-500/25 rounded-full blur-3xl" />
-        <div className="absolute right-1/4 bottom-1/3 w-56 h-56 bg-sky-400/15 rounded-full blur-3xl" />
+    <div className="auth-page flex-1 flex items-center justify-center px-4 py-20">
+      <div className="auth-card w-full max-w-sm md:max-w-4xl md:min-h-[540px] rounded-2xl grid md:grid-cols-[1.3fr_1fr]">
+        <AuthArtwork />
 
-        <div className="relative z-10">
-          <div className="flex items-center space-x-3 mb-16">
-            <div className="w-11 h-11 bg-white/10 backdrop-blur rounded-xl flex items-center justify-center border border-white/10">
-              <i className="fa-solid fa-hourglass-half text-lg" />
+        <div className="auth-form flex flex-col justify-center p-7 sm:p-10">
+          <div className="flex items-center gap-3 mb-7">
+            <div className="tile-brand w-11 h-11 shrink-0 rounded-full flex items-center justify-center">
+              <i className="fa-solid fa-hourglass-half" />
             </div>
-            <span className="text-lg font-bold tracking-tight">Life OS</span>
-          </div>
-          <h2 className="text-3xl lg:text-4xl font-extrabold leading-tight max-w-md text-balance">
-            Làm chủ thời gian, vận hành cuộc sống có hệ thống.
-          </h2>
-          <p className="text-indigo-200 text-sm mt-4 max-w-sm leading-relaxed">
-            Lịch tuần, phân tích thời gian và danh mục cá nhân hoá — đồng bộ cloud trên mọi thiết bị.
-          </p>
-        </div>
-
-        <ul className="relative z-10 space-y-3 text-sm text-indigo-100">
-          <li className="flex items-center gap-2">
-            <i className="fa-solid fa-check text-emerald-400" /> Lịch tuần &amp; lặp lại thông minh
-          </li>
-          <li className="flex items-center gap-2">
-            <i className="fa-solid fa-check text-emerald-400" /> Báo cáo phân tích thời gian
-          </li>
-          <li className="flex items-center gap-2">
-            <i className="fa-solid fa-check text-emerald-400" /> Dữ liệu đồng bộ cloud theo tài khoản
-          </li>
-        </ul>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-sm">
-          <div className="flex md:hidden items-center justify-center space-x-3 mb-8">
-            <div className="tile-brand w-10 h-10 rounded-xl flex items-center justify-center">
-              <i className="fa-solid fa-hourglass-half text-lg" />
+            <div>
+              <h1 className="text-xl font-bold">
+                {mode === 'signup' ? 'Chào bạn mới!' : 'Chào bạn!'}
+              </h1>
             </div>
-            <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 dark:from-indigo-300 dark:via-violet-300 dark:to-sky-300 bg-clip-text text-transparent">
-              Life OS
-            </span>
           </div>
 
           {mode === 'forgot' ? (
-            <div className="bg-white dark:bg-slate-900 md:bg-transparent dark:md:bg-transparent rounded-2xl md:rounded-none border md:border-0 border-slate-200 dark:border-slate-800 surface-2 md:bg-none md:shadow-none p-8 md:p-0">
-              <ForgotPasswordForm onBackToSignIn={() => setMode('signin')} />
-            </div>
+            <ForgotPasswordForm onBackToSignIn={() => setMode('signin')} />
           ) : (
-            <div className="bg-white dark:bg-slate-900 md:bg-transparent dark:md:bg-transparent rounded-2xl md:rounded-none border md:border-0 border-slate-200 dark:border-slate-800 surface-2 md:bg-none md:shadow-none p-8 md:p-0">
-              <div className="mb-6">
-                <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                  {mode === 'signin' ? 'Chào mừng trở lại' : 'Tạo tài khoản mới'}
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-                  {mode === 'signin' ? 'Đăng nhập để đồng bộ lịch của bạn' : 'Bắt đầu quản lý thời gian với Life OS'}
-                </p>
-              </div>
+            <>
+            <div className="relative grid grid-cols-2 p-1 mb-5 rounded-full bg-slate-100">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#fff] shadow-md transition-transform duration-300 ${mode === 'signup' ? 'translate-x-full' : ''}`}
+              />
+              {(['signin', 'signup'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={mode === m}
+                  onClick={() => {
+                    setMode(m);
+                    setSignupDone(false);
+                  }}
+                  className={`relative py-2 rounded-full text-sm font-semibold transition-colors ${mode === m ? 'text-indigo-600' : 'text-slate-500'}`}
+                >
+                  {m === 'signin' ? 'Đăng nhập' : 'Đăng ký'}
+                </button>
+              ))}
+            </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="auth-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Email</label>
-                  <input
-                    id="auth-email"
-                    name="email"
-                    autoComplete="email"
-                    spellCheck={false}
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ban@vidu.com"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-none transition-all"
-                  />
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="auth-email" className="sr-only">Email</label>
+                <div className="relative">
+                <i className="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+                <input
+                  id="auth-email"
+                  name="email"
+                  autoComplete="email"
+                  spellCheck={false}
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                  className="w-full pl-11 pr-4 py-3 rounded-lg text-sm"
+                />
                 </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="auth-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Mật khẩu</label>
-                    {mode === 'signin' && (
-                      <button
-                        type="button"
-                        onClick={() => setMode('forgot')}
-                        className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-semibold"
-                      >
-                        Quên mật khẩu?
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="auth-password"
-                      name="password"
-                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3 py-2 pr-10 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-none transition-all"
-                    />
+              </div>
+              <div>
+                <label htmlFor="auth-password" className="sr-only">Mật khẩu</label>
+                <div className="relative">
+                  <i className="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+                  <input
+                    id="auth-password"
+                    name="password"
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mật khẩu"
+                    className="w-full pl-11 pr-11 py-3 rounded-lg text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  >
+                    <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`} />
+                  </button>
+                </div>
+                {mode === 'signup' && <p className="text-xs text-slate-500 mt-1.5">Tối thiểu 6 ký tự.</p>}
+                {mode === 'signin' && (
+                  <div className="flex items-center justify-between mt-3">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                        className="w-4 h-4 accent-indigo-600"
+                      />
+                      Lưu mật khẩu
+                    </label>
                     <button
                       type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                      title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      onClick={() => setMode('forgot')}
+                      className="text-xs font-semibold text-indigo-600 hover:underline"
                     >
-                      <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`} />
+                      Quên mật khẩu?
                     </button>
                   </div>
+                )}
+              </div>
+
+              {error && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 rounded-xl text-xs space-y-2">
+                  <p>{translateAuthError(error)}</p>
+                  {isUnconfirmedEmailError(error) && (
+                    <button
+                      type="button"
+                      onClick={handleResend}
+                      disabled={resendState === 'sending' || !email}
+                      className="text-indigo-600 hover:text-indigo-800 font-bold underline disabled:opacity-60"
+                    >
+                      {resendState === 'sent' ? 'Đã gửi lại — kiểm tra hộp thư' : 'Gửi lại email xác nhận'}
+                    </button>
+                  )}
                 </div>
-
-                {error && (
-                  <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-400 px-3 py-2 rounded-xl text-xs space-y-2">
-                    <p>{translateAuthError(error)}</p>
-                    {isUnconfirmedEmailError(error) && (
-                      <button
-                        type="button"
-                        onClick={handleResend}
-                        disabled={resendState === 'sending' || !email}
-                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-bold underline disabled:opacity-60"
-                      >
-                        {resendState === 'sent' ? 'Đã gửi lại — kiểm tra hộp thư' : 'Gửi lại email xác nhận'}
-                      </button>
-                    )}
-                  </div>
-                )}
-                {signupDone && !error && (
-                  <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 px-3 py-2 rounded-xl text-xs">
-                    Đã tạo tài khoản. Kiểm tra email để xác nhận (cả mục Spam/Quảng cáo), sau đó quay lại đăng nhập.
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-2.5 btn-brand disabled:opacity-60 font-semibold text-sm rounded-xl transition-all"
-                >
-                  {mode === 'signin' ? 'Đăng nhập' : 'Tạo tài khoản'}
-                </button>
-              </form>
+              )}
+              {signupDone && !error && (
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-xs">
+                  Đã tạo tài khoản. Kiểm tra email để xác nhận (cả mục Spam/Quảng cáo), sau đó quay lại đăng nhập.
+                </div>
+              )}
 
               <button
-                type="button"
-                onClick={() => {
-                  setMode(mode === 'signin' ? 'signup' : 'signin');
-                  setSignupDone(false);
-                }}
-                className="w-full text-center text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-semibold mt-4"
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3 btn-success disabled:opacity-60 font-semibold text-sm rounded-full transition-all"
               >
-                {mode === 'signin' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
+                {mode === 'signin' ? 'Đăng nhập' : 'Tạo tài khoản'}
               </button>
-            </div>
+            </form>
+            </>
           )}
         </div>
       </div>

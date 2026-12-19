@@ -67,13 +67,25 @@ function earlierScore(sessionNumber: number, scoreAt: (n: number) => number | un
   return undefined;
 }
 
-/** Câu đầu của nhận xét đã có của tối đa 5 bạn khác trong buổi (điểm mạnh), để AI không mở đầu giống hệt. */
+const firstSentence = (text: string) => text.trim().split(/(?<=[.!?])\s/)[0] ?? '';
+
+/**
+ * Câu đầu của từng phần (điểm mạnh, cần cải thiện, lời khuyên) trong nhận xét đã có của tối đa 8 bạn khác
+ * trong buổi, để AI không mở đầu và không khuyên giống hệt. Chỉ phần đã viết mới được kèm.
+ */
 function siblingOpenings(book: FeedbackBook, sessionNumber: number, studentId: string): string[] {
   const out: string[] = [];
   for (const [id, fb] of Object.entries(book.sessions[String(sessionNumber)] ?? {})) {
-    if (id === studentId || out.length >= 5) continue;
-    const first = fb.strengths.trim().split(/(?<=[.!?])\s/)[0];
-    if (first) out.push(first);
+    if (id === studentId || out.length >= 8) continue;
+    const parts = [
+      ['Điểm mạnh', fb.strengths],
+      ['Cần cải thiện', fb.improvements],
+      ['Lời khuyên', fb.advice],
+    ]
+      .map(([label, text]) => [label, firstSentence(text ?? '')] as const)
+      .filter(([, s]) => s)
+      .map(([label, s]) => `${label}: ${s}`);
+    if (parts.length) out.push(parts.join(' | '));
   }
   return out;
 }
@@ -203,10 +215,10 @@ export function buildStudentRequest(
   };
 }
 
-/** Tối đa 3 nhận xét gần nhất đã viết ở các buổi trước buổi `sessionNumber` (bỏ buổi trống). */
+/** Tối đa 5 nhận xét gần nhất (mới nhất trước) đã viết ở các buổi trước buổi `sessionNumber` (bỏ buổi trống). */
 function previousTexts(sessionNumber: number, textOf: (n: number) => FeedbackText): FeedbackText[] {
   const out: FeedbackText[] = [];
-  for (let n = sessionNumber - 1; n >= 1 && out.length < 3; n--) {
+  for (let n = sessionNumber - 1; n >= 1 && out.length < 5; n--) {
     const t = textOf(n);
     if (t.strengths.trim() || t.improvements.trim() || t.advice.trim()) {
       out.push({ strengths: t.strengths.trim(), improvements: t.improvements.trim(), advice: t.advice.trim() });

@@ -44,7 +44,7 @@ const SYSTEM = `Bạn là một giáo viên có kinh nghiệm trong việc đán
 - Tránh cụm gượng gạo, nghe như máy viết: "hoàn thành dứt điểm", "duy trì sự chú ý tập trung", "đảm bảo hoàn thành". Dùng cách nói thường ngày của giáo viên, ví dụ "hoàn thành đầy đủ", "làm xong các bài tập".
 
 2. CÁCH GỌI HỌC VIÊN
-- Nhắc tên riêng (ký hiệu {{TEN}}) chỉ 1–2 lần trong cả nhận xét: ở câu đầu của phần Điểm mạnh và, nếu thật cần, một lần nữa ở phần sau. Từ đó trở đi gọi là "bạn" hoặc lược chủ ngữ khi ngữ cảnh đã rõ. Không lặp tên ở các câu liền nhau.
+- Nhắc tên riêng (ký hiệu {{TEN}}) chỉ 1–2 lần trong cả nhận xét: ở một câu tự nhiên trong phần Điểm mạnh (không nhất thiết là câu đầu) và, nếu thật cần, một lần nữa ở phần sau. Từ đó trở đi gọi là "bạn" hoặc lược chủ ngữ khi ngữ cảnh đã rõ. Không lặp tên ở các câu liền nhau.
 - KHÔNG BAO GIỜ viết "bạn {{TEN}}" liền nhau; dùng "{{TEN}}" hoặc "bạn", không ghép cả hai. KHÔNG dùng "con", "em".
 - Gọi bằng "bạn", KHÔNG dùng chữ "học viên" để chỉ chính bạn đó. Nếu viết cho cả lớp thì dùng "cả lớp" hoặc "các bạn", không dùng "các học viên".
 
@@ -79,10 +79,7 @@ const SYSTEM = `Bạn là một giáo viên có kinh nghiệm trong việc đán
 9. CẤU TRÚC
 Ba phần "strengths" (Điểm mạnh), "improvements" (Điểm cần cải thiện), "advice" (Lời khuyên). Mỗi phần là một đoạn văn liền mạch 2–4 câu, không gạch đầu dòng, không đánh số, không markdown.
 
-Văn phong mẫu (chỉ để học giọng văn, không chép nội dung):
-Điểm mạnh: Trong buổi học hôm nay, Đăng thể hiện tinh thần trách nhiệm khi chủ động thu dọn linh kiện nhanh chóng, đầy đủ và sắp xếp về đúng vị trí. Bên cạnh đó, bạn đã nắm được các bước lập trình cơ bản và điều khiển được robot chạy theo yêu cầu với sự gợi ý từ thầy.
-Điểm cần cải thiện: Trong lúc lắp ráp các bộ phận của mô hình, Đăng còn thao tác chậm và đôi lúc chưa chính xác, cần thêm sự hỗ trợ từ thầy để hoàn thiện mô hình. Ngoài ra, bạn chưa giữ được sự tập trung xuyên suốt buổi học và vẫn cần được nhắc nhở nhiều lần.
-Lời khuyên: Thầy khuyến khích bạn rèn tính cẩn thận, tỉ mỉ khi ghép các bộ phận của mô hình để thao tác nhanh và chính xác hơn ở những buổi sau. Đồng thời, gia đình có thể cùng bạn thực hành các mô hình lắp ráp đơn giản tại nhà để tăng khả năng quan sát và giữ sự tập trung.
+Không có văn bản mẫu: mỗi nhận xét phải được viết từ chính dữ liệu của bạn nhỏ đó. Nếu yêu cầu có mục "GỢI Ý CÁCH VIẾT RIÊNG", hãy làm đúng theo đó để mỗi bạn một cấu trúc, một cách mở đầu khác nhau. Lời khuyên phải bám vào việc cụ thể của chính bạn đó, không dùng lại lời khuyên chung chung như "luyện tập thêm ở nhà".
 
 Trước khi trả lời, tự kiểm tra: câu văn có tự nhiên như giáo viên viết không; có lặp tên, lặp từ, lặp ý không; có từ cứng nhắc, sáo rỗng không; có vượt quá thông tin giáo viên cung cấp không; lời khuyên có giải quyết đúng điểm cần cải thiện không. Chỉ trả về nội dung nhận xét, không giải thích.
 
@@ -120,8 +117,19 @@ function previousBlock(previous: any): string[] {
   if (!Array.isArray(previous) || previous.length === 0) return [];
   return [
     '',
-    'Các nhận xét đã viết ở những buổi trước (CHỈ để tránh lặp lại — đừng chép lại câu chữ, hãy viết khác hẳn):',
-    ...previous.slice(0, 3).map((p: any, i: number) => `Trước đó ${i + 1}: ${p.strengths ?? ''} | ${p.improvements ?? ''} | ${p.advice ?? ''}`),
+    'NHẬN XÉT ĐÃ VIẾT Ở CÁC BUỔI TRƯỚC (mới nhất trước), dùng làm ngữ cảnh:',
+    ...previous.slice(0, 5).map(
+      (p: any, i: number) =>
+        `${i === 0 ? 'Gần nhất' : `Cách đó ${i} buổi`} — ` +
+        [
+          p.strengths && `Điểm mạnh: ${p.strengths}`,
+          p.improvements && `Cần cải thiện: ${p.improvements}`,
+          p.advice && `Lời khuyên: ${p.advice}`,
+        ]
+          .filter(Boolean)
+          .join(' | ')
+    ),
+    'Cách dùng: (1) KHÔNG chép lại câu chữ, cấu trúc hay lời khuyên đã dùng — viết khác hẳn. (2) Tiếp nối: nếu điểm cần cải thiện hoặc lời khuyên trước đó nay đã có tiến bộ (theo đánh giá hôm nay), ghi nhận sự tiến bộ đó bằng lời tự nhiên; nếu vẫn còn, nói rõ là còn đang rèn và đưa bước tiếp theo MỚI thay vì lặp lại lời khuyên cũ. (3) Điểm mạnh đã khen nhiều lần thì chỉ nhắc ngắn, ưu tiên điều mới hoặc điều đang tiến bộ. (4) Không nhắc "buổi trước" quá nhiều lần và không nhắc số thứ tự buổi.',
   ];
 }
 
@@ -147,7 +155,7 @@ function buildUserPrompt(req: any): string | null {
   const call =
     req?.mode === 'class'
       ? ''
-      : 'Cách gọi: nhắc tên bằng ký hiệu {{TEN}} (hệ thống thay bằng tên thật) đúng 1–2 lần trong cả nhận xét, ví dụ ở câu đầu phần Điểm mạnh; sau đó gọi là "bạn" hoặc lược chủ ngữ. Không viết "bạn {{TEN}}" liền nhau, không dùng chữ "học viên". Không tự bịa tên khác.';
+      : 'Cách gọi: nhắc tên bằng ký hiệu {{TEN}} (hệ thống thay bằng tên thật) đúng 1–2 lần trong cả nhận xét, ở vị trí tự nhiên trong phần Điểm mạnh; sau đó gọi là "bạn" hoặc lược chủ ngữ. Không viết "bạn {{TEN}}" liền nhau, không dùng chữ "học viên". Không tự bịa tên khác.';
   return body ? [body, subject, call, t, format].filter(Boolean).join('\n\n') : body;
 }
 
@@ -171,19 +179,60 @@ function courseBackground(course: any): string[] {
   ];
 }
 
+const pickOne = <T>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)]!;
+
+/**
+ * Mỗi lần gọi bốc ngẫu nhiên một "khuôn" khác nhau (cách mở đầu, tiêu chí nói trước, độ dài, kiểu lời khuyên).
+ * Chỉ dặn "đừng lặp" thì mô hình nhẹ vẫn rơi về cùng một lối viết; ép một khuôn cụ thể thì mỗi bạn một khác.
+ */
+function styleHint(criteria: any[]): string {
+  const opening = pickOne([
+    'Phần Điểm mạnh mở đầu bằng một việc cụ thể bạn đã làm được (không mở bằng "Trong buổi học hôm nay").',
+    'Phần Điểm mạnh mở đầu bằng sự thay đổi hoặc tiến bộ của bạn nếu có dữ liệu, không thì bằng thái độ học.',
+    'Phần Điểm mạnh mở đầu bằng "Hôm nay" hoặc một cụm chỉ thời gian khác, rồi mới nói việc bạn làm.',
+    'Phần Điểm mạnh mở đầu thẳng bằng tên riêng {{TEN}} kèm một hành động cụ thể.',
+    'Phần Điểm mạnh mở đầu bằng cảm nhận của giáo viên khi quan sát bạn trong lớp (ví dụ "Thầy/cô ghi nhận...", dùng đúng cách xưng hô giáo viên đã cho).',
+  ]);
+  const labels = criteria.map((c: any) => c?.label).filter(Boolean);
+  const lead = labels.length > 1 ? `Trong Điểm mạnh, nói về tiêu chí "${pickOne(labels)}" trước.` : '';
+  const shape = pickOne([
+    'Điểm mạnh 3 câu, Điểm cần cải thiện 2 câu, Lời khuyên 2 câu.',
+    'Điểm mạnh 2 câu, Điểm cần cải thiện 3 câu, Lời khuyên 2 câu.',
+    'Điểm mạnh 2 câu, Điểm cần cải thiện 2 câu, Lời khuyên 3 câu.',
+    'Mỗi phần 3 câu, câu ngắn gọn.',
+  ]);
+  const advice = pickOne([
+    'Lời khuyên là một việc nhỏ làm ngay trong lớp ở buổi sau.',
+    'Lời khuyên là một cách luyện ngắn ở nhà, nói cụ thể làm gì (không viết chung chung "luyện tập thêm").',
+    'Lời khuyên là một mục tiêu nhỏ cho buổi tới kèm cách giáo viên sẽ hỗ trợ.',
+    'Lời khuyên là cách phụ huynh động viên bạn, đúng với điểm còn thiếu.',
+  ]);
+  const joiner = pickOne(['Bên cạnh đó', 'Ngoài ra', 'Đồng thời', 'Một điểm đáng khen nữa là', 'Hơn nữa', 'Không chỉ vậy']);
+  return [
+    'GỢI Ý CÁCH VIẾT RIÊNG cho lần này (làm đúng theo, để nhận xét khác hẳn các bạn khác và các buổi trước):',
+    `- ${opening}`,
+    lead && `- ${lead}`,
+    `- Độ dài: ${shape}`,
+    `- ${advice}`,
+    `- Nếu cần từ nối trong Điểm mạnh, dùng "${joiner}" thay vì các từ nối quen thuộc khác.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function buildBody(req: any): string | null {
   if (req.mode === 'student') {
     const changeText: Record<string, string> = {
-      better: ' (so với buổi trước: tốt hơn)',
-      worse: ' (so với buổi trước: kém đi)',
+      better: ' (so với buổi trước: có tiến bộ)',
+      worse: ' (so với buổi trước: chưa bằng)',
       same: ' (so với buổi trước: giữ nguyên)',
     };
     const lines = (req.criteria ?? []).map((c: any) => `- ${c.label}: ${c.note}${changeText[c.change] ?? ''}`);
     const siblings = Array.isArray(req.siblings) && req.siblings.length
       ? [
           '',
-          'Câu mở đầu của nhận xét đã viết cho các bạn khác trong lớp hôm nay (CHỈ để tránh trùng: không dùng lại cách mở đầu, cấu trúc hay cụm từ nổi bật):',
-          ...req.siblings.slice(0, 5).map((s: any, i: number) => `Bạn khác ${i + 1}: ${String(s).slice(0, 160)}`),
+          'Câu đầu của từng phần trong nhận xét đã viết cho các bạn khác trong lớp hôm nay (CHỈ để tránh trùng: không dùng lại cách mở đầu, cấu trúc, cụm từ hay kiểu lời khuyên của họ; bạn này phải có cách viết riêng):',
+          ...req.siblings.slice(0, 8).map((s: any, i: number) => `Bạn khác ${i + 1}: ${String(s).slice(0, 420)}`),
         ]
       : [];
     const demo =req.course ? courseBackground(req.course) : [];
@@ -196,9 +245,15 @@ function buildBody(req: any): string | null {
       'Đánh giá của giáo viên theo từng tiêu chí (đã được giáo viên duyệt):',
       ...lines,
       homeworkLine(req.homework),
+      // Final-product sessions carry no homework record: only the form's own criterion says whether the product was worked on at home.
+      !req.homework && (req.criteria ?? []).some((c: any) => /ở nhà|tại nhà/i.test(String(c.label)))
+        ? 'Việc làm sản phẩm ở nhà trong tuần chỉ dựa vào đúng tiêu chí có chữ "nhà" ở trên do giáo viên đánh giá. Không nhắc đến bảng bài tập, số bài hay số buổi nộp.'
+        : '',
       ...demo,
       ...previousBlock(req.previous),
       ...siblings,
+      '',
+      styleHint(req.criteria ?? []),
     ]
       .filter((l) => l !== '')
       .join('\n');
@@ -291,6 +346,63 @@ function findBanned(text: string): string | null {
   }
   return null;
 }
+
+// ---- Kiểm tra trùng lặp bằng mã (không tin vào việc mô hình tự tránh) --------------------------------------------
+const wordsOf = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+function shingles(words: string[], n = 3): Set<string> {
+  const out = new Set<string>();
+  for (let i = 0; i + n <= words.length; i++) out.add(words.slice(i, i + n).join(' '));
+  return out;
+}
+
+/** Tỷ lệ chồng lấn (0–1) của hai tập, tính theo tập nhỏ hơn: chép một đoạn của văn bản kia cũng bị bắt. */
+function overlap(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let common = 0;
+  for (const x of a) if (b.has(x)) common++;
+  return common / Math.min(a.size, b.size);
+}
+
+const sentencesOf = (text: string) =>
+  text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.replace(/^(Điểm mạnh|Cần cải thiện|Lời khuyên|Bạn khác \d+)\s*:\s*/i, '').trim())
+    .filter((s) => wordsOf(s).length >= 5);
+
+type Similarity = { score: number; repeated: string[] };
+
+/**
+ * So bản vừa viết với nhận xét các buổi trước (`previous`) và của các bạn khác hôm nay (`siblings`).
+ * Một câu gần giống một câu cũ (chồng lấn ≥ 70% cụm ba từ), hoặc cả văn bản chồng lấn ≥ 30%, là trùng.
+ */
+function similarityToHistory(output: Record<string, string>, req: any): Similarity {
+  const olds: string[] = [];
+  for (const p of Array.isArray(req?.previous) ? req.previous : []) olds.push(...[p?.strengths, p?.improvements, p?.advice].map((t) => String(t ?? '')));
+  for (const s of Array.isArray(req?.siblings) ? req.siblings : []) olds.push(String(s));
+  const oldSentences = olds.flatMap(sentencesOf).map((s) => shingles(wordsOf(s)));
+  const oldWhole = olds.filter((t) => t.trim()).map((t) => shingles(wordsOf(t)));
+  let score = 0;
+  const repeated: string[] = [];
+  for (const part of Object.values(output)) {
+    for (const sentence of sentencesOf(part)) {
+      const sh = shingles(wordsOf(sentence));
+      const worst = Math.max(0, ...oldSentences.map((o) => overlap(sh, o)));
+      if (worst >= 0.7) repeated.push(sentence);
+      score = Math.max(score, worst);
+    }
+  }
+  const whole = shingles(wordsOf(Object.values(output).join(' ')));
+  const wholeScore = Math.max(0, ...oldWhole.map((o) => overlap(whole, o)));
+  return { score: Math.max(score, wholeScore), repeated: wholeScore >= 0.3 && repeated.length === 0 ? ['(nhiều cụm từ trùng với nhận xét cũ)'] : repeated };
+}
+
+const isRepeat = (s: Similarity) => s.repeated.length > 0;
 
 /** `kind` tells the key bookkeeping why a Gemini key failed: out for the day, rate-limited for a minute, or refused. */
 type AskResult = { ok: true; text: string } | { ok: false; status: number; error: string; kind?: 'quota-day' | 'quota-min' | 'invalid' };
@@ -643,25 +755,39 @@ Deno.serve(async (request: Request) => {
 
   const keyCtx = await loadKeyContext(request.headers.get('Authorization'));
 
-  // Hai lần thử: mô hình đôi khi trả JSON hỏng hoặc thiếu một phần.
+  // Tối đa ba lần thử: mô hình đôi khi trả JSON hỏng, dùng từ bị cấm, hoặc viết trùng nhận xét cũ.
   let lastError = 'Mô hình trả về kết quả không đúng định dạng.';
-  let fallback: Record<string, string> | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    // A second try only while there is clearly time left before Supabase's ~150s cut-off.
-    if (attempt > 0 && Date.now() - handledAt > 60_000) break;
+  let fallback: Record<string, string> | null = null; // dùng được nhưng có từ bị cấm
+  let bestRepeat: { out: Record<string, string>; score: number } | null = null; // không có từ cấm nhưng hơi giống bản cũ
+  let currentPrompt = prompt;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // A further try only while there is clearly time left before Supabase's ~150s cut-off.
+    if (attempt > 0 && Date.now() - handledAt > 70_000) break;
     try {
-      const result = await askAi(prompt, keyCtx);
+      const result = await askAi(currentPrompt, keyCtx);
       if (!result.ok) return json({ error: result.error }, result.status);
       const parsed = parseOutput(result.text, req.mode);
       const banned = parsed ? findBanned(Object.values(parsed).join(' ')) : null;
-      console.log(JSON.stringify({ event: 'done', mode: req.mode, attempt: attempt + 1, parsed: Boolean(parsed), banned, totalMs: Date.now() - handledAt }));
-      if (parsed && !banned) return json(parsed);
-      // Wording the teacher forbade: try once more, and if it comes back again use it rather than fail.
-      if (parsed) fallback = parsed;
+      const sim = parsed ? similarityToHistory(parsed, req) : null;
+      console.log(JSON.stringify({ event: 'done', mode: req.mode, attempt: attempt + 1, parsed: Boolean(parsed), banned, repeat: sim?.score ?? null, totalMs: Date.now() - handledAt }));
+      if (parsed && !banned && sim && !isRepeat(sim)) return json(parsed);
+      if (parsed && sim) {
+        if (banned) fallback = parsed;
+        else if (!bestRepeat || sim.score < bestRepeat.score) bestRepeat = { out: parsed, score: sim.score };
+        // Tell the model exactly what repeated, so the next try changes it rather than rolling the dice again.
+        if (isRepeat(sim)) {
+          currentPrompt = `${prompt}\n\nBẢN VIẾT TRƯỚC BỊ TRÙNG với nhận xét đã có. Các câu trùng:\n${sim.repeated.slice(0, 6).map((s) => `- ${s}`).join('\n')}\nHãy viết lại TOÀN BỘ, đổi cách mở đầu, cấu trúc câu và từ vựng; mọi câu phải khác các nhận xét cũ.`;
+        }
+      }
     } catch (err) {
       lastError = `Không gọi được AI: ${(err as Error).message}`;
     }
   }
+  // A comment that still echoes an old one is not handed over silently: say so, the teacher regenerates.
+  if (bestRepeat && bestRepeat.score >= 0.7 && !fallback) {
+    return json({ error: 'AI vẫn viết trùng với nhận xét cũ sau nhiều lần thử. Bấm tạo lại để có bản khác.' }, 502);
+  }
+  if (bestRepeat) return json(bestRepeat.out);
   if (fallback) return json(fallback);
   return json({ error: lastError }, 502);
 });

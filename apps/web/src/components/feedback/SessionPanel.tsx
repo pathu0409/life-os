@@ -65,7 +65,7 @@ const hashOf = (request: FeedbackRequest) => hashString(JSON.stringify(request, 
 
 /** One session: attendance and a card per student, and beside them the class-wide comment that gathers them up. */
 export function SessionPanel(props: SessionPanelProps) {
-  const { book, update, getBook, className, session, demo, students, homework } = props;
+  const { book, update, getBook, className, session, students, homework } = props;
   const showToast = useToastStore((s) => s.show);
   const type = feedbackSessionType(className, session);
   // The demo session is scored like any other (presentation, questions…); the course so far is only background for the AI.
@@ -80,8 +80,9 @@ export function SessionPanel(props: SessionPanelProps) {
   // Set when a comment was asked for before choosing Thầy/Cô, so the reminder stays on screen until it is chosen.
   const [teacherMissing, setTeacherMissing] = useState(false);
   const bulkRunning = useRef(false);
-  // At the demo the comment is about the presentation and the final product; homework is left out unless the teacher asks for it.
-  const [demoHomework, setDemoHomework] = useState(false);
+  // Project sessions and the demo are about the final product: the system's homework record is never used there.
+  // Whether the student worked on the product at home this week comes only from the form's own criterion.
+  const productSession = type === 'project' || isSummary;
 
   // Everyone present with nothing yet for this session starts from their last attended session's marks and
   // wording, so the teacher only edits what changed. Keyed on attendance so it also runs as people are checked in.
@@ -103,7 +104,7 @@ export function SessionPanel(props: SessionPanelProps) {
         const fb = studentFeedback(next, session, id);
         const att = attendanceOf(next, session, id);
         if (!hasFeedbackText(fb) || fb.generatedFrom !== null || fb.carriedFrom !== null || att === null || att === 'absent') continue;
-        const hw = isSummary && !demoHomework ? null : homeworkStats(homework, id, isSummary ? demo : session);
+        const hw = productSession ? null : homeworkStats(homework, id, session);
         const r = buildStudentRequest(next, className, session, id, hw);
         if (r) next = setStudentText(next, session, id, {}, hashOf(r));
       }
@@ -119,7 +120,7 @@ export function SessionPanel(props: SessionPanelProps) {
 
   if (!type) return null;
 
-  const hwFor = (id: string) => (isSummary && !demoHomework ? null : homeworkStats(homework, id, isSummary ? demo : session));
+  const hwFor = (id: string) => (productSession ? null : homeworkStats(homework, id, session));
 
   function studentRequest(b: FeedbackBook, id: string): FeedbackRequest | null {
     return buildStudentRequest(b, className, session, id, hwFor(id));
@@ -292,15 +293,6 @@ export function SessionPanel(props: SessionPanelProps) {
               </button>
             ))}
           </div>
-          {isSummary && (
-            <label
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
-              title="Mặc định buổi demo chỉ nhận xét phần trình bày và sản phẩm cuối khóa, không nhắc bài tập về nhà"
-            >
-              <input type="checkbox" checked={demoHomework} onChange={(e) => setDemoHomework(e.target.checked)} className="accent-indigo-600" />
-              Nhận xét thêm bài tập về nhà
-            </label>
-          )}
           <button
             type="button"
             onClick={() => setClassOpen((v) => !v)}

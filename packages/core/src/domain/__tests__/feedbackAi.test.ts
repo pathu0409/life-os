@@ -201,7 +201,7 @@ describe('nhận xét khác nhau giữa các buổi và các bạn', () => {
     book = setStudentText(book, 3, 's2', { strengths: 'Bạn mở đầu thế này. Câu hai.', improvements: 'a', advice: 'b' });
     const req = buildStudentRequest(book, cls, 3, 's1', null)!;
     if (req.mode !== 'student') throw new Error('mode');
-    expect(req.siblings).toEqual(['Bạn mở đầu thế này.']);
+    expect(req.siblings).toEqual(['Điểm mạnh: Bạn mở đầu thế này. | Cần cải thiện: a | Lời khuyên: b']);
     const carried = { ...book.sessions['3']!.s2!, carriedFrom: 2 };
     book = { ...book, sessions: { ...book.sessions, '3': { ...book.sessions['3'], s2: carried } } };
     expect(buildClassRequest(book, cls, 3, ['s1', 's2'])).toBeNull();
