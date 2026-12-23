@@ -459,6 +459,25 @@ textarea,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Phones: iOS Safari zooms the whole page into any field set below 16px and
+   never zooms back out, which is what made forms feel broken on a phone.
+   Unlayered, so it outranks the text-xs / text-sm utilities. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* A stray wide element must never give the page a sideways scroll on a phone. */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
 /* `transition-all` would also animate layout-affecting and unrelated
    properties. Narrow it to what the app actually animates. */
 .transition-all {

@@ -105,7 +105,10 @@ export async function renderHomeworkReportPng(input: HomeworkReportInput, scale 
       ...book.students.map((s) => measure(measureCtx, s.name, 17, 600))
     )
   );
-  const pctW = Math.ceil(Math.max(measure(measureCtx, 'TIẾN ĐỘ', 12, 700, 1), measure(measureCtx, '100%', 20, 800)) + 8);
+  let pctW = Math.ceil(Math.max(measure(measureCtx, 'TIẾN ĐỘ', 12, 700, 1), measure(measureCtx, '100%', 20, 800)) + 8);
+
+  // The column sits under the big class percentage, so it is at least as wide as that block.
+  pctW = Math.max(pctW, Math.ceil(measure(measureCtx, 'TIẾN ĐỘ CẢ LỚP', 12, 700, 1)));
 
   const tableW = nameW + NAME_GAP + colWidths.reduce((a, b) => a + b + GAP, 0) + pctW;
 
@@ -121,6 +124,14 @@ export async function renderHomeworkReportPng(input: HomeworkReportInput, scale 
   const headerW = titleW + 48 + metaW + 28 + pctBlockW;
 
   const contentW = Math.max(tableW, headerW, 520);
+  // With only one or two assignments the header is the wider part. Spread the
+  // spare width over the assignment columns (up to a sensible chip width) and
+  // park "Tiến độ" under the big class percentage, instead of leaving the whole
+  // right half of the picture empty.
+  const spare = Math.max(0, contentW - tableW);
+  const grow = numbers.length > 0 ? Math.min(spare / numbers.length, 110) : 0;
+  for (let i = 0; i < colWidths.length; i++) colWidths[i] = Math.round(colWidths[i]! + grow);
+  const pctCenterX = PAD + contentW - pctBlockW / 2;
   const headerH = 96;
   const tableTop = PAD + headerH + 22;
   const height = tableTop + HEAD_H + 12 + book.students.length * (ROW_H + GAP) + PAD - GAP;
@@ -193,7 +204,7 @@ export async function renderHomeworkReportPng(input: HomeworkReportInput, scale 
   ctx.textAlign = 'center';
   font(ctx, 12, 700, 1);
   ctx.fillStyle = C.slate500;
-  ctx.fillText('TIẾN ĐỘ', x + pctW / 2, headMid);
+  ctx.fillText('TIẾN ĐỘ', pctCenterX, headMid);
 
   // ── Rows ──
   let y = tableTop + HEAD_H + 12;
@@ -228,7 +239,7 @@ export async function renderHomeworkReportPng(input: HomeworkReportInput, scale 
     ctx.textAlign = 'center';
     font(ctx, 20, 800);
     ctx.fillStyle = LEVEL_COLOR[progressLevel(pct)];
-    ctx.fillText(`${pct}%`, x + pctW / 2, mid);
+    ctx.fillText(`${pct}%`, pctCenterX, mid);
 
     y += ROW_H + GAP;
   }

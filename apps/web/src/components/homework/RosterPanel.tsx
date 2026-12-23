@@ -52,7 +52,7 @@ function avatarTone(name: string): string {
 }
 
 /** One grid for header and rows, so every column lines up. */
-const ROW = 'grid items-center gap-x-4 px-5 grid-cols-[3.25rem_1fr_auto] sm:grid-cols-[3.25rem_1fr_8rem_4.5rem_auto]';
+const ROW = 'grid items-center gap-x-2 sm:gap-x-4 px-3 sm:px-5 grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:grid-cols-[3.25rem_1fr_8rem_4.5rem_auto]';
 const BTN = 'inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors';
 const BTN_NEUTRAL = `${BTN} border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800`;
 const FIELD =
@@ -258,7 +258,7 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
             <span>Học viên</span>
             <span className="hidden sm:block">Tiến độ</span>
             <span className="hidden sm:block text-right">Đã chấm</span>
-            <span className="w-[8.5rem]" />
+            <span className="hidden sm:block sm:w-[8.5rem]" />
           </div>
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {rows.map(({ student, index }) => {
@@ -311,12 +311,12 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
                         }}
                         title="Kéo để đổi thứ tự (hoặc dùng phím mũi tên lên/xuống)"
                         aria-label={`Đổi thứ tự ${student.name}`}
-                        className="w-5 h-6 -ml-1 flex items-center justify-center rounded text-slate-300 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-grab active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-indigo-400 outline-none"
+                        className="hidden sm:flex w-5 h-6 -ml-1 items-center justify-center rounded text-slate-300 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-grab active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-indigo-400 outline-none"
                       >
                         <i className="fa-solid fa-grip-vertical text-[11px]" />
                       </button>
                     ) : (
-                      <span className="w-5" />
+                      <span className="hidden sm:block w-5" />
                     )}
                     {index + 1}
                   </span>
@@ -355,7 +355,7 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
                     <ProgressBadge done={graded} total={cells} />
                   </span>
 
-                  <div className="flex w-[8.5rem] justify-end gap-1.5">
+                  <div className="flex sm:w-[8.5rem] justify-end items-center gap-1 sm:gap-1.5">
                     {editing ? (
                       <>
                         <button type="button" onClick={() => saveEdit(student.id)} className={`${BTN} btn-brand`}>
@@ -377,6 +377,35 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
                       </>
                     ) : (
                       <>
+                        {canReorder && (
+                          // Phones cannot drag a row, so the same move is two taps.
+                          <span className="sm:hidden flex flex-col">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = moveStudent(book, student.id, -1);
+                                if (next !== book) commit(next);
+                              }}
+                              disabled={index === 0}
+                              className="w-7 h-4 flex items-center justify-center text-slate-400 dark:text-slate-500 active:text-indigo-600 disabled:opacity-25"
+                              aria-label={`Đưa ${student.name} lên`}
+                            >
+                              <i className="fa-solid fa-chevron-up text-[10px]" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = moveStudent(book, student.id, 1);
+                                if (next !== book) commit(next);
+                              }}
+                              disabled={index === book.students.length - 1}
+                              className="w-7 h-4 flex items-center justify-center text-slate-400 dark:text-slate-500 active:text-indigo-600 disabled:opacity-25"
+                              aria-label={`Đưa ${student.name} xuống`}
+                            >
+                              <i className="fa-solid fa-chevron-down text-[10px]" />
+                            </button>
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={() => startEdit(student.id, student.name)}

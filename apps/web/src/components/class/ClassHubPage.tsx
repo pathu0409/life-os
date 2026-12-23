@@ -75,9 +75,9 @@ export function ClassHubPage() {
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         {classes.length > 0 && (
-          <div className="relative flex-1 min-w-0 sm:flex-none sm:w-56">
+          <div className="relative basis-full sm:basis-auto min-w-0 sm:flex-none sm:w-56">
             <i className="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400" />
             <input
               type="search"
@@ -94,7 +94,7 @@ export function ClassHubPage() {
             value={selected.id}
             onChange={(e) => setActivityId(e.target.value)}
             aria-label="Chọn lớp"
-            className="max-w-[55%] sm:max-w-xs px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-slate-100 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 min-w-0 sm:flex-none sm:max-w-xs px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-slate-100 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
           >
             {selectedHidden && (
               <option value={selected.id}>
@@ -148,7 +148,7 @@ export function ClassHubPage() {
         </div>
       ) : (
         <div className="space-y-4" key={selected.id}>
-          <div role="tablist" className="flex gap-6 border-b border-slate-300 dark:border-slate-700 overflow-x-auto">
+          <div role="tablist" className="flex gap-5 sm:gap-6 border-b border-slate-300 dark:border-slate-700 overflow-x-auto [scrollbar-width:none]">
             {TABS.map((item) => {
               const active = activeTab === item.key;
               return (

@@ -244,7 +244,7 @@ export function JobListPage() {
 
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 surface-2 p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="flex-1 min-w-[200px] max-w-xs">
+          <div className="basis-full sm:basis-auto sm:flex-1 sm:min-w-[200px] sm:max-w-xs">
             <label htmlFor="jl-search" className={labelCls}>
               Tìm kiếm
             </label>
@@ -257,7 +257,7 @@ export function JobListPage() {
               className={fieldCls}
             />
           </div>
-          <div className="min-w-[160px]">
+          <div className="flex-1 min-w-[140px] sm:flex-none sm:min-w-[160px]">
             <label htmlFor="jl-cat" className={labelCls}>
               Danh mục
             </label>
@@ -278,7 +278,7 @@ export function JobListPage() {
               ))}
             </select>
           </div>
-          <div className="min-w-[160px]">
+          <div className="flex-1 min-w-[140px] sm:flex-none sm:min-w-[160px]">
             <label htmlFor="jl-job" className={labelCls}>
               Mục
             </label>
@@ -291,7 +291,7 @@ export function JobListPage() {
               ))}
             </select>
           </div>
-          <div className="min-w-[160px]">
+          <div className="flex-1 min-w-[140px] sm:flex-none sm:min-w-[160px]">
             <label htmlFor="jl-state" className={labelCls}>
               Trạng thái
             </label>
@@ -328,7 +328,68 @@ export function JobListPage() {
       </section>
 
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 surface-2 overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Phone: nine columns cannot sit side by side, so each row becomes a compact two-line entry. */}
+        <ul className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+          {visible.length === 0 ? (
+            <li className="py-12 px-4 text-center">
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                {jobs.length === 0 ? 'Chưa có mục nào' : 'Không có mục hay lớp nào khớp'}
+              </p>
+              <p className="text-xs mt-1 text-slate-500 dark:text-slate-400">
+                {jobs.length === 0 ? 'Bấm “Thêm mục” để tạo mục đầu tiên.' : 'Đổi bộ lọc hoặc từ khóa tìm kiếm.'}
+              </p>
+            </li>
+          ) : (
+            visible.map(({ key, job, activity, progress, state: rowState, schedule, students }) => {
+              const badge = STATE_BADGE[rowState];
+              const pct = progress && progress.planned ? Math.min(100, Math.round((progress.held / progress.planned) * 100)) : null;
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => setEditor({ selection: activity ? { kind: 'activity', jobId: job.id, id: activity.id } : { kind: 'job', id: job.id } })}
+                    className="w-full text-left px-4 py-3 flex items-start gap-3 active:bg-indigo-50/60 dark:active:bg-indigo-500/10"
+                  >
+                    <span className="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: categoryDotColor(job) }} />
+                    <span className="flex-1 min-w-0">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 break-words">{activity?.name ?? job.name}</span>
+                        {activity ? (
+                          <span className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-bold ${badge.cls}`}>{badge.label}</span>
+                        ) : (
+                          <span className="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Mục</span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {activity ? job.name : categoryById.get(job.categoryId ?? '')?.name ?? '—'}
+                        {schedule ? ` · ${schedule}` : ''}
+                      </span>
+                      <span className="mt-1.5 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+                        {progress && progress.scheduled > 0 && (
+                          <span className="inline-flex items-center gap-1.5">
+                            {progress.held}
+                            {progress.planned !== null ? `/${progress.planned}` : ' buổi'}
+                            {pct !== null && (
+                              <span className="w-12 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                <span
+                                  className={`block h-full rounded-full ${rowState === 'done' ? 'bg-emerald-500' : 'bg-indigo-500'}`}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </span>
+                            )}
+                          </span>
+                        )}
+                        {activity && <span>{students} học viên</span>}
+                        <span className="ml-auto font-semibold">{payText(job, activity)}</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
               <tr>
