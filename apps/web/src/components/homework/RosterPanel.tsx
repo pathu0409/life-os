@@ -4,6 +4,8 @@ import {
   addStudents,
   countMarks,
   homeworkCellCount,
+  moveStudent,
+  moveStudentTo,
   parseStudentList,
   removeStudent,
   renameStudent,
@@ -50,7 +52,7 @@ function avatarTone(name: string): string {
 }
 
 /** One grid for header and rows, so every column lines up. */
-const ROW = 'grid items-center gap-x-4 px-5 grid-cols-[2rem_1fr_auto] sm:grid-cols-[2rem_1fr_8rem_4.5rem_auto]';
+const ROW = 'grid items-center gap-x-4 px-5 grid-cols-[3.25rem_1fr_auto] sm:grid-cols-[3.25rem_1fr_8rem_4.5rem_auto]';
 const BTN = 'inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors';
 const BTN_NEUTRAL = `${BTN} border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800`;
 const FIELD =
@@ -72,6 +74,9 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
   const [editText, setEditText] = useState('');
   const [armedId, setArmedId] = useState<string | null>(null);
   const [undo, setUndo] = useState<RemovedStudent | null>(null);
+  // Drag-and-drop ordering: which student is being dragged and which row it is over.
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
 
   const cells = homeworkCellCount(book, openUpTo);
   const needle = query.trim().toLowerCase();
@@ -80,6 +85,21 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
     .filter(({ student }) => !needle || student.name.toLowerCase().includes(needle));
   const copySources = classes.filter((a) => a.id !== activityId && a.homework.students.length > 0);
   const pending = parseStudentList(addText).length;
+  // The order can only be changed on the full list: a filtered view has no meaningful "between".
+  const canReorder = !needle;
+
+  function endDrag() {
+    setDragId(null);
+    setOverIndex(null);
+  }
+
+  function dropAt(index: number) {
+    if (dragId) {
+      const next = moveStudentTo(book, dragId, index);
+      if (next !== book) commit(next);
+    }
+    endDrag();
+  }
 
   function add() {
     const names = parseStudentList(addText);
@@ -249,8 +269,57 @@ export function RosterPanel({ book, commit, onToast, classes, activityId, openUp
               const editing = editingId === student.id;
               const armed = armedId === student.id;
               return (
-                <li key={student.id} className={`${ROW} py-2.5 ${armed ? 'bg-rose-50/60 dark:bg-rose-500/5' : ''}`}>
-                  <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums">{index + 1}</span>
+                <li
+                  key={student.id}
+                  onDragOver={(e) => {
+                    if (!dragId) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (overIndex !== index) setOverIndex(index);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    dropAt(index);
+                  }}
+                  className={`${ROW} py-2.5 transition-colors ${armed ? 'bg-rose-50/60 dark:bg-rose-500/5' : ''} ${
+                    dragId === student.id ? 'opacity-40' : ''
+                  } ${
+                    dragId && dragId !== student.id && overIndex === index
+                      ? 'bg-indigo-50 dark:bg-indigo-500/10 shadow-[inset_0_2px_0_0_rgb(79_70_229)]'
+                      : ''
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums">
+                    {canReorder ? (
+                      <button
+                        type="button"
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', student.id);
+                          const row = (e.currentTarget as HTMLElement).closest('li');
+                          if (row) e.dataTransfer.setDragImage(row, 24, 20);
+                          setDragId(student.id);
+                        }}
+                        onDragEnd={endDrag}
+                        onKeyDown={(e) => {
+                          // Keyboard fallback for the same thing: arrows move the focused handle's student.
+                          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                          e.preventDefault();
+                          const next = moveStudent(book, student.id, e.key === 'ArrowUp' ? -1 : 1);
+                          if (next !== book) commit(next);
+                        }}
+                        title="Kéo để đổi thứ tự (hoặc dùng phím mũi tên lên/xuống)"
+                        aria-label={`Đổi thứ tự ${student.name}`}
+                        className="w-5 h-6 -ml-1 flex items-center justify-center rounded text-slate-300 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-grab active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-indigo-400 outline-none"
+                      >
+                        <i className="fa-solid fa-grip-vertical text-[11px]" />
+                      </button>
+                    ) : (
+                      <span className="w-5" />
+                    )}
+                    {index + 1}
+                  </span>
 
                   <div className="flex items-center gap-3 min-w-0">
                     <span

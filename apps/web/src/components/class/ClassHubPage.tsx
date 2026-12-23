@@ -7,10 +7,10 @@ import { HomeworkBoard, MigrationNotice as HomeworkMigrationNotice } from '../ho
 type HubTab = 'attendance' | 'homework' | 'feedback' | 'roster';
 
 const TABS: { key: HubTab; label: string; icon: string }[] = [
+  { key: 'roster', label: 'Học viên & bài tập', icon: 'fa-users-gear' },
   { key: 'attendance', label: 'Điểm danh', icon: 'fa-user-check' },
   { key: 'homework', label: 'Bài tập về nhà', icon: 'fa-book-open-reader' },
   { key: 'feedback', label: 'Nhận xét', icon: 'fa-comments' },
-  { key: 'roster', label: 'Học viên & bài tập', icon: 'fa-users-gear' },
 ];
 
 /**

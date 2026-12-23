@@ -10,7 +10,9 @@ import {
   homeworkOpenUpTo,
   homeworkStatus,
   MAX_HOMEWORK_COUNT,
+  moveStudentTo,
   normalizeHomework,
+  normalizeStudentName,
   parseStudentList,
   percentOf,
   progressLevel,
@@ -42,7 +44,7 @@ describe('parseStudentList', () => {
   it('trims, drops blanks and collapses repeats ignoring case', () => {
     expect(parseStudentList('  Nguyễn Trung Nghĩa \n\nlê  ngọc huyền\nNGUYỄN TRUNG NGHĨA\r\nPhạm Nhật Nam')).toEqual([
       'Nguyễn Trung Nghĩa',
-      'lê ngọc huyền',
+      'Lê Ngọc Huyền',
       'Phạm Nhật Nam',
     ]);
   });
@@ -70,7 +72,7 @@ describe('roster', () => {
 
     expect(renameStudent(book, an.id, '   ')).toBe(book);
     expect(renameStudent(book, an.id, 'bình')).toBe(book);
-    expect(renameStudent(book, an.id, 'AN').students[0]?.name).toBe('AN');
+    expect(renameStudent(book, an.id, 'AN').students[0]?.name).toBe('An');
   });
 
   it('removes a student with their marks, and restore puts both back in place', () => {
@@ -329,5 +331,31 @@ describe('normalizeHomework', () => {
     expect(book.count).toBe(5);
     expect(book.doubles).toEqual([1, 3]);
     expect(book.marks).toEqual({ a: { '1': 'graded', '2.2': 'redo' } });
+  });
+});
+
+describe('tên học viên và thứ tự kéo thả', () => {
+  it('chuẩn hóa chữ hoa đầu mỗi từ, gọn khoảng trắng', () => {
+    expect(normalizeStudentName('  phạm   anh THƯ ')).toBe('Phạm Anh Thư');
+    expect(normalizeStudentName('đào vĩnh phúc')).toBe('Đào Vĩnh Phúc');
+    expect(normalizeStudentName('nguyễn thị-lan')).toBe('Nguyễn Thị-Lan');
+  });
+
+  it('áp dụng khi thêm, đổi tên và đọc dữ liệu cũ', () => {
+    expect(parseStudentList('phạm anh thư\nPHẠM ANH THƯ')).toEqual(['Phạm Anh Thư']);
+    const book = addStudents(emptyHomeworkBook(), ['trần bình']);
+    expect(book.students[0]!.name).toBe('Trần Bình');
+    expect(renameStudent(book, book.students[0]!.id, 'lê an').students[0]!.name).toBe('Lê An');
+    expect(normalizeHomework({ students: [{ id: 'a', name: 'lê  hoa' }] }).students[0]!.name).toBe('Lê Hoa');
+  });
+
+  it('moveStudentTo thả học viên vào vị trí mới, giữ mã', () => {
+    const book = addStudents(emptyHomeworkBook(), ['An', 'Bình', 'Chi', 'Dũng']);
+    const [a, , , d] = book.students;
+    expect(moveStudentTo(book, a!.id, 2).students.map((s) => s.name)).toEqual(['Bình', 'Chi', 'An', 'Dũng']);
+    expect(moveStudentTo(book, d!.id, 0).students.map((s) => s.name)).toEqual(['Dũng', 'An', 'Bình', 'Chi']);
+    expect(moveStudentTo(book, a!.id, 0)).toBe(book);
+    expect(moveStudentTo(book, 'nope', 1)).toBe(book);
+    expect(moveStudentTo(book, a!.id, 99).students.at(-1)!.id).toBe(a!.id);
   });
 });

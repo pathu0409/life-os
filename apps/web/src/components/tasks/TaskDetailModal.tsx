@@ -78,6 +78,11 @@ export function TaskDetailModal({
                 {presentation.session}
               </span>
             )}
+            {displayTask.isJudge && (
+              <span className="ml-1.5 inline-block px-2 py-0.5 text-[9px] uppercase font-black tracking-widest rounded bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
+                Judge
+              </span>
+            )}
             {displayTask.isMakeup && (
               <span className="ml-1.5 inline-block px-2 py-0.5 text-[9px] uppercase font-black tracking-widest rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400">
                 Dạy bù

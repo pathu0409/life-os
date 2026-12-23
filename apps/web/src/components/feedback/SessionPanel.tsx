@@ -18,6 +18,8 @@ import {
   hasFeedbackText,
   hashString,
   homeworkStats,
+  mentionsHomework,
+  setMentionsHomework,
   sessionAttendance,
   setAttendance,
   setClassFeedback,
@@ -37,7 +39,7 @@ import { useToastStore } from '../../lib/toastStore';
 import { FIELD_CLASS, TYPE_META } from './feedbackStyle';
 import { StudentEditor } from './StudentCard';
 import { StudentList, studentStatus, type StudentListRow } from './StudentList';
-import { ClassTextEditor } from './ThreePartEditor';
+import { ClassTextEditor, CopyClassButton } from './ThreePartEditor';
 
 interface SessionPanelProps {
   book: FeedbackBook;
@@ -53,8 +55,6 @@ interface SessionPanelProps {
   students: HomeworkStudent[];
   homework: HomeworkBook;
   focusStudentId: string | null;
-  /** Moves a student up or down the roster. */
-  onMoveStudent?: (id: string, delta: -1 | 1) => void;
 }
 
 const WARN_ICON = 'fa-solid fa-triangle-exclamation';
@@ -83,6 +83,8 @@ export function SessionPanel(props: SessionPanelProps) {
   // Project sessions and the demo are about the final product: the system's homework record is never used there.
   // Whether the student worked on the product at home this week comes only from the form's own criterion.
   const productSession = type === 'project' || isSummary;
+  // Whether this session's comments mention homework: ticked by default, the teacher can leave it out for a session.
+  const mentionHomework = mentionsHomework(book, session);
 
   // Everyone present with nothing yet for this session starts from their last attended session's marks and
   // wording, so the teacher only edits what changed. Keyed on attendance so it also runs as people are checked in.
@@ -293,6 +295,20 @@ export function SessionPanel(props: SessionPanelProps) {
               </button>
             ))}
           </div>
+          {!productSession && (
+            <label
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+              title="Bỏ tích nếu buổi này không muốn nhắc bài tập về nhà trong nhận xét. Sau khi đổi, các nhận xét đã viết sẽ báo “nên tạo lại”."
+            >
+              <input
+                type="checkbox"
+                checked={mentionHomework}
+                onChange={(e) => update((b) => setMentionsHomework(b, session, e.target.checked))}
+                className="accent-indigo-600"
+              />
+              Nhắc bài tập về nhà
+            </label>
+          )}
           <button
             type="button"
             onClick={() => setClassOpen((v) => !v)}
@@ -427,6 +443,7 @@ export function SessionPanel(props: SessionPanelProps) {
                 <i className={`fa-solid ${busy.has('class') ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'} text-[11px]`} />
                 {busy.has('class') ? 'Đang viết…' : hasClassText(classFb) ? 'Tạo lại nhận xét chung' : 'Nhận xét chung'}
               </button>
+              <CopyClassButton value={classFb.text} />
             </div>
             {(
               <div className="grid gap-3 lg:grid-cols-[280px_minmax(0,1fr)] px-4 pb-4 border-t border-indigo-100 dark:border-indigo-500/20 pt-3">
@@ -481,7 +498,7 @@ export function SessionPanel(props: SessionPanelProps) {
           )}
 
           <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] items-start">
-            <StudentList rows={rows} selectedId={selected?.id ?? null} onSelect={setSelectedId} onMove={props.onMoveStudent} />
+            <StudentList rows={rows} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
             {selected && (
               <StudentEditor
                 key={selected.id}

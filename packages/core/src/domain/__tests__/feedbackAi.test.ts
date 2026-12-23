@@ -6,7 +6,9 @@ import {
   clearAttendance,
   emptyFeedbackBook,
   nextAttendance,
+  mentionsHomework,
   normalizeFeedback,
+  setMentionsHomework,
   openAttendance,
   sessionAttendance,
   setAttendance,
@@ -20,6 +22,7 @@ import {
   buildStudentRequest,
   canGenerateStudent,
   homeworkStats,
+  type HomeworkStats,
   suggestHomeworkScore,
 } from '../feedbackAi';
 import { emptyHomeworkBook, addStudents, normalizeHomework, setHomeworkDisabled, setHomeworkStatus } from '../homework';
@@ -205,5 +208,31 @@ describe('nhận xét khác nhau giữa các buổi và các bạn', () => {
     const carried = { ...book.sessions['3']!.s2!, carriedFrom: 2 };
     book = { ...book, sessions: { ...book.sessions, '3': { ...book.sessions['3'], s2: carried } } };
     expect(buildClassRequest(book, cls, 3, ['s1', 's2'])).toBeNull();
+  });
+});
+
+describe('bỏ nhắc bài tập về nhà ở một buổi', () => {
+  const cls = 'C4K-2409';
+  it('mặc định có nhắc; bỏ tích thì không gửi bài tập và tiêu chí bài tập', () => {
+    let book = emptyFeedbackBook();
+    book = setCriterionScore(book, 3, 's1', 'programming', 'attitude', 3);
+    book = setCriterionScore(book, 3, 's1', 'programming', 'homework', 4);
+    const hw = { level: 'full', sessionsTotal: 2, sessionsDone: 2, doneSessions: [1, 2], total: 2, submitted: 2, graded: 0, redo: 0, missing: 0, percent: 100 } as HomeworkStats;
+    const on = buildStudentRequest(book, cls, 3, 's1', hw)!;
+    if (on.mode !== 'student') throw new Error('mode');
+    expect(mentionsHomework(book, 3)).toBe(true);
+    expect(on.homework).not.toBeNull();
+    expect(on.criteria.some((c) => c.label === 'Bài tập về nhà')).toBe(true);
+
+    const off = setMentionsHomework(book, 3, false);
+    expect(mentionsHomework(off, 3)).toBe(false);
+    expect(mentionsHomework(off, 4)).toBe(true);
+    const req = buildStudentRequest(off, cls, 3, 's1', hw)!;
+    if (req.mode !== 'student') throw new Error('mode');
+    expect(req.homework).toBeNull();
+    expect(req.homeworkOff).toBe(true);
+    expect(req.criteria.some((c) => c.label === 'Bài tập về nhà')).toBe(false);
+    expect(setMentionsHomework(off, 3, true).skipHomework).toBeUndefined();
+    expect(normalizeFeedback(JSON.parse(JSON.stringify(off))).skipHomework).toEqual([3]);
   });
 });

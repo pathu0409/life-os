@@ -4,6 +4,7 @@ import {
   attendanceOf,
   feedbackCriteriaFor,
   feedbackSessionType,
+  mentionsHomework,
   subjectLabelOf,
   scoringKind,
   sessionAttendance,
@@ -100,6 +101,8 @@ export type FeedbackRequest =
       late: boolean;
       criteria: CriterionInput[];
       homework: HomeworkStats | null;
+      /** Giáo viên chọn không nhắc bài tập về nhà trong nhận xét buổi này. */
+      homeworkOff?: boolean;
       /** Câu mở đầu nhận xét đã viết cho các bạn khác ở buổi này — chỉ để viết khác đi, không phải dữ liệu. */
       siblings?: string[];
       /** Buổi demo: tổng hợp cả quá trình học, chỉ để bổ sung vào phần quá trình khi nhận xét. */
@@ -186,8 +189,10 @@ export function buildStudentRequest(
   const type = scoringKind(className, sessionNumber);
   if (!type) return null;
   const feedback = studentFeedback(book, sessionNumber, studentId);
+  // The teacher can leave homework out of a session's comments; in project sessions the "at home" criterion is the product itself and stays.
+  const homeworkOff = !mentionsHomework(book, sessionNumber) && type !== 'project';
   const criteria: CriterionInput[] = feedbackCriteriaFor(type)
-    .filter((c) => feedback.entries[c.id])
+    .filter((c) => feedback.entries[c.id] && !(homeworkOff && c.id === 'homework'))
     .map((c) => {
       const e = feedback.entries[c.id]!;
       const change = changeOf(
@@ -208,7 +213,8 @@ export function buildStudentRequest(
     sessionNumber,
     late: attendanceOf(book, sessionNumber, studentId) === 'late',
     criteria,
-    homework,
+    homework: homeworkOff ? null : homework,
+    ...(homeworkOff ? { homeworkOff: true } : {}),
     ...(course && course.mode === 'course' ? { course } : {}),
     ...(siblings.length ? { siblings } : {}),
     ...(previous.length ? { previous } : {}),

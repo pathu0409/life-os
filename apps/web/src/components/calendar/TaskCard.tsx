@@ -237,6 +237,11 @@ export function TaskCard({
                 Bù
               </span>
             )}
+            {task.isJudge && (
+              <span className="text-[8px] font-black uppercase px-1 py-px rounded bg-current/15 leading-none" title="Buổi làm giám khảo">
+                Judge
+              </span>
+            )}
             {task.isRecurring && (
               <i className="fa-solid fa-arrows-rotate text-[10px] opacity-80" title="Task lặp lại" />
             )}

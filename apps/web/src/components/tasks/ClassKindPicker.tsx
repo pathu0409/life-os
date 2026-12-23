@@ -1,6 +1,6 @@
 import { NumberField } from '../ui/NumberField';
 
-export type ClassKind = 'lec' | 'supply' | 'makeup';
+export type ClassKind = 'lec' | 'supply' | 'makeup' | 'judge';
 
 export interface MakeupOption {
   key: string;
@@ -11,6 +11,7 @@ const KINDS: { key: ClassKind; title: string; hint: string; icon: string }[] = [
   { key: 'lec', title: 'LEC', hint: 'Khóa nhiều buổi, tính theo buổi', icon: 'fa-layer-group' },
   { key: 'supply', title: 'Supply', hint: 'Dạy thay 1 buổi', icon: 'fa-people-arrows' },
   { key: 'makeup', title: 'Bù', hint: 'Dạy bù cho một buổi', icon: 'fa-calendar-plus' },
+  { key: 'judge', title: 'Judge', hint: 'Làm giám khảo, không đứng lớp', icon: 'fa-gavel' },
 ];
 
 interface ClassKindPickerProps {
@@ -31,7 +32,7 @@ export function ClassKindPicker(props: ClassKindPickerProps) {
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-3">
       <p className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Hình thức lớp</p>
-      <div role="radiogroup" aria-label="Hình thức lớp" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Hình thức lớp" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {KINDS.map((k) => {
           const active = kind === k.key;
           return (
@@ -68,6 +69,12 @@ export function ClassKindPicker(props: ClassKindPickerProps) {
       {kind === 'supply' && (
         <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
           Một buổi duy nhất, không lặp. Muốn thẻ ghi đúng “Buổi N” của lớp mình dạy thay thì bật <b>Đánh số buổi</b> ở dưới.
+        </p>
+      )}
+      {kind === 'judge' && (
+        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+          Một buổi duy nhất, không lặp. Buổi này <b>không chiếm số buổi</b> của lớp nên không làm đổi “Buổi x/N”. Tiền tính theo đơn giá của mục như buổi thường; muốn
+          khác thì nhập ở “Tiền riêng buổi này”.
         </p>
       )}
       {kind === 'makeup' && (

@@ -12,7 +12,7 @@ interface AppHeaderProps {
 
 const NAV_ITEMS: { view: AppView; label: string; icon: string }[] = [
   { view: 'calendar', label: 'Lịch', icon: 'fa-calendar-days' },
-  { view: 'tasks', label: 'Công việc', icon: 'fa-clipboard-list' },
+  { view: 'tasks', label: 'Công việc', icon: 'fa-briefcase' },
   { view: 'checklist', label: 'Việc buổi', icon: 'fa-list-check' },
   { view: 'class', label: 'Lớp học', icon: 'fa-chalkboard-user' },
   { view: 'finance', label: 'Thu chi', icon: 'fa-wallet' },
@@ -33,9 +33,6 @@ export function AppHeader({ activeView, onNavigate, onOpenProfile, user }: AppHe
             <h1 className="text-xl font-bold tracking-tight truncate bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 dark:from-indigo-300 dark:via-violet-300 dark:to-sky-300 bg-clip-text text-transparent">
               Life OS
             </h1>
-            <p className="hidden lg:block text-xs text-slate-600 dark:text-slate-300 font-medium truncate">
-              Đồng bộ &amp; Tối ưu thời gian
-            </p>
           </div>
         </div>
 

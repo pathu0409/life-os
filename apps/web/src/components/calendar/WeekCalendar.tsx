@@ -346,8 +346,6 @@ export function WeekCalendar({
         </div>
       )}
 
-      <EarlyHoursToggle expanded={showEarlyHours} onToggle={toggleEarlyHours} className="top-[68px]" />
-
       {/*
         The header lives INSIDE the scrolling element on purpose. As a sibling
         above it, the header spanned the full width while the grid below lost
@@ -364,6 +362,8 @@ export function WeekCalendar({
           ref={reserveRef}
           className="grid grid-cols-[2.5rem_repeat(8,minmax(0,1fr))] border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/95 backdrop-blur text-center sticky top-0 z-20"
         >
+          {/* Inside the sticky header: it is covered by the header otherwise (same z-index, later in the DOM), and `top-full` follows the header's real height. */}
+          <EarlyHoursToggle expanded={showEarlyHours} onToggle={toggleEarlyHours} className="top-full mt-2" />
           <div className="border-r border-slate-300 dark:border-slate-600 bg-slate-200/40 dark:bg-slate-800/40" />
           <div className="p-3 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-center items-center bg-slate-200/50 dark:bg-slate-800">
             <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 uppercase">Mốc Giờ</span>

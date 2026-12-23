@@ -1,1 +1,6 @@
-1. Phần bảng công nên được set up tự động phần đến ngày là ngày hiện tại
+1. Phần sắp xếp danh sách học viên chỉ được sử dụng ở phần quản lý danh sách, thay vì ở phần nhận xét
+2. Ngoài ra tôi muốn có thể kéo thả được thay vì nhấn nút up down
+3. Tên học viên cần được chuẩn hóa chữ cái đầu viết hoa ví dụ Phạm Anh Thư
+4. Phần nhận xét ở các buổi nên có dấu tích để chọn nhận xét có nhắc tới bài tập về nhà hay không + chỉnh sửa promt phù hợp, do buổi 1 tùy thời gian tôi nhận xét sẽ có lúc cần nhắc hoặc không
+5. Di chuyển nút sao chép nhận xét lên kế bên nút tạo nhận xét kèm màu sắc phù hợp
+6. Thứ tự tôi muốn là đem Học viên và bài tập lên trước điểm danh

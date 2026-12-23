@@ -209,6 +209,7 @@ export function taskToInput(task: Task): TaskInput {
     periodCount: task.periodCount,
     earningOverride: task.earningOverride,
     isMakeup: task.isMakeup,
+    isJudge: task.isJudge,
     detachedFromId: task.detachedFromId,
     checklistDone: task.checklistDone,
   };
@@ -482,6 +483,7 @@ export function oneOffCopyOf(task: Task, dateStr: string, startTime = task.start
     periodCount: task.periodCount,
     earningOverride: task.earningOverride,
     isMakeup: false,
+    isJudge: task.isJudge,
     detachedFromId: null,
     // Same reasoning as the outcome above: the copy owes its class's chores
     // afresh, so it starts with nothing ticked.

@@ -13,7 +13,6 @@ import {
   hasClassText,
   hasFeedbackText,
   milestoneRuleFor,
-  moveStudent,
   openAttendance,
   parseLocalDate,
   sessionAttendance,
@@ -103,27 +102,6 @@ export function FeedbackBoard({
       showToast('Không lưu được, thử lại nhé.', 'rose', 'fa-solid fa-triangle-exclamation');
     } finally {
       saving.current = false;
-    }
-  }
-
-  /** Reorders the roster (shared with attendance and homework) and saves it with the class. */
-  async function moveStudentBy(studentId: string, delta: -1 | 1) {
-    const a = activityRef.current;
-    const homework = moveStudent(a.homework, studentId, delta);
-    if (homework === a.homework) return;
-    try {
-      await saveActivity(userId, {
-        id: a.id,
-        jobId: a.jobId,
-        name: a.name,
-        rateAmount: a.rateAmount,
-        periodCount: a.periodCount,
-        checklist: a.checklist,
-        isArchived: a.isArchived,
-        homework,
-      });
-    } catch {
-      showToast('Không lưu được thứ tự, thử lại nhé.', 'rose', 'fa-solid fa-triangle-exclamation');
     }
   }
 
@@ -330,7 +308,6 @@ export function FeedbackBoard({
             students={students}
             homework={activity.homework}
             focusStudentId={focusStudentId}
-            onMoveStudent={moveStudentBy}
           />
         </div>
       )}

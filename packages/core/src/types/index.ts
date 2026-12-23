@@ -232,6 +232,12 @@ export interface Task {
   earningOverride: number | null;
   /** A one-off make-up session ("dạy bù") standing in for a skipped occurrence. */
   isMakeup: boolean;
+  /**
+   * A session where I judged (giám khảo) rather than taught. Paid like any
+   * session, but it is not one of the class's numbered sessions, so it never
+   * moves "buổi x/N". Absent on rows written before it existed.
+   */
+  isJudge?: boolean;
   /** Set when this row was split out of a recurring series by a "chỉ sửa buổi này" edit — kept for traceability. */
   detachedFromId: string | null;
 

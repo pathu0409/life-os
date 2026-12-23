@@ -34,6 +34,21 @@ function markKey(number: number, part: 1 | 2): string {
   return part === 1 ? String(number) : `${number}.2`;
 }
 
+/** "phạm  anh thư" → "Phạm Anh Thư": single spaces, each word (and each part after a hyphen) starting with a capital. */
+export function normalizeStudentName(name: string): string {
+  return name
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(' ')
+    .map((word) =>
+      word
+        .split('-')
+        .map((part) => (part ? part.charAt(0).toLocaleUpperCase('vi') + part.slice(1).toLocaleLowerCase('vi') : part))
+        .join('-')
+    )
+    .join(' ');
+}
+
 /** Reads whatever the database returned (null, `{}`, an older shape) into a usable book. Never throws. */
 export function normalizeHomework(raw: unknown): HomeworkBook {
   if (!raw || typeof raw !== 'object') return emptyHomeworkBook();
@@ -47,7 +62,7 @@ export function normalizeHomework(raw: unknown): HomeworkBook {
       const { id, name } = item as Partial<HomeworkStudent>;
       if (typeof id !== 'string' || typeof name !== 'string' || !name.trim() || seen.has(id)) continue;
       seen.add(id);
-      students.push({ id, name: name.trim() });
+      students.push({ id, name: normalizeStudentName(name) });
     }
   }
 
@@ -82,7 +97,7 @@ export function parseStudentList(text: string): string[] {
   const names: string[] = [];
   const seen = new Set<string>();
   for (const line of text.split(/\r?\n/)) {
-    const name = line.trim().replace(/\s+/g, ' ');
+    const name = normalizeStudentName(line);
     const key = name.toLowerCase();
     if (!name || seen.has(key)) continue;
     seen.add(key);
@@ -99,7 +114,9 @@ function hasName(book: HomeworkBook, name: string, exceptId?: string): boolean {
 /** Appends students; a name already on the roster (ignoring case) is skipped. Nothing is ever removed. */
 export function addStudents(book: HomeworkBook, names: string[]): HomeworkBook {
   const added: HomeworkStudent[] = [];
-  for (const name of names) {
+  for (const raw of names) {
+    const name = normalizeStudentName(raw);
+    if (!name) continue;
     if (hasName({ ...book, students: [...book.students, ...added] }, name)) continue;
     added.push({ id: makeStudentId(), name });
   }
@@ -113,7 +130,7 @@ export function setHomeworkDisabled(book: HomeworkBook, disabled: boolean): Home
 }
 
 export function renameStudent(book: HomeworkBook, studentId: string, name: string): HomeworkBook {
-  const clean = name.trim().replace(/\s+/g, ' ');
+  const clean = normalizeStudentName(name);
   if (!clean || hasName(book, clean, studentId)) return book;
   return { ...book, students: book.students.map((s) => (s.id === studentId ? { ...s, name: clean } : s)) };
 }
@@ -138,6 +155,18 @@ export function moveStudent(book: HomeworkBook, studentId: string, delta: -1 | 1
   if (from < 0 || to < 0 || to >= book.students.length) return book;
   const students = [...book.students];
   [students[from], students[to]] = [students[to]!, students[from]!];
+  return { ...book, students };
+}
+
+/** Drops a student into position `toIndex` (0-based, counted before the move) — what drag-and-drop does. */
+export function moveStudentTo(book: HomeworkBook, studentId: string, toIndex: number): HomeworkBook {
+  const from = book.students.findIndex((s) => s.id === studentId);
+  if (from < 0) return book;
+  const target = Math.min(Math.max(0, toIndex), book.students.length - 1);
+  if (target === from) return book;
+  const students = [...book.students];
+  const [moved] = students.splice(from, 1);
+  students.splice(target, 0, moved!);
   return { ...book, students };
 }
 

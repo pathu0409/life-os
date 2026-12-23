@@ -134,6 +134,8 @@ export interface FeedbackBook {
   teacher?: TeacherTitle;
   /** Bộ môn chọn tay cho lớp; chưa chọn thì suy từ mã lớp. */
   subject?: FeedbackSubject;
+  /** Các buổi giáo viên chọn KHÔNG nhắc bài tập về nhà trong nhận xét (mặc định là có nhắc). */
+  skipHomework?: number[];
   /** Theo số buổi (chuỗi), rồi theo mã học viên. */
   sessions: Record<string, Record<string, StudentFeedback>>;
   classNotes: Record<string, ClassFeedback>;
@@ -163,6 +165,10 @@ export function normalizeFeedback(raw: unknown): FeedbackBook {
   if (!isRecord(raw)) return book;
   if (raw.teacher === 'thầy' || raw.teacher === 'cô') book.teacher = raw.teacher;
   if (raw.subject === 'programming' || raw.subject === 'robotics') book.subject = raw.subject;
+  if (Array.isArray(raw.skipHomework)) {
+    const skipped = [...new Set(raw.skipHomework.filter((n): n is number => Number.isInteger(n) && n >= 1))].sort((a, b) => a - b);
+    if (skipped.length > 0) book.skipHomework = skipped;
+  }
 
   if (isRecord(raw.sessions)) {
     for (const [session, byStudent] of Object.entries(raw.sessions)) {
@@ -224,6 +230,20 @@ export function setTeacherTitle(book: FeedbackBook, teacher: TeacherTitle): Feed
 
 export function setSubject(book: FeedbackBook, subject: FeedbackSubject): FeedbackBook {
   return book.subject === subject ? book : { ...book, subject };
+}
+
+/** Whether this session's comments mention homework (the default). */
+export function mentionsHomework(book: FeedbackBook, sessionNumber: number): boolean {
+  return !(book.skipHomework ?? []).includes(sessionNumber);
+}
+
+export function setMentionsHomework(book: FeedbackBook, sessionNumber: number, mention: boolean): FeedbackBook {
+  if (mentionsHomework(book, sessionNumber) === mention) return book;
+  const rest = (book.skipHomework ?? []).filter((n) => n !== sessionNumber);
+  const skipHomework = mention ? rest : [...rest, sessionNumber].sort((a, b) => a - b);
+  const { skipHomework: _old, ...others } = book;
+  void _old;
+  return skipHomework.length > 0 ? { ...others, skipHomework } : others;
 }
 
 export function studentFeedback(book: FeedbackBook, sessionNumber: number, studentId: string): StudentFeedback {

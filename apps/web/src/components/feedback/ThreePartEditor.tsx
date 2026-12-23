@@ -40,16 +40,12 @@ async function copyRich(html: string, plain: string) {
   }
 }
 
-interface ThreePartEditorProps {
-  value: FeedbackText;
-  onChange: (patch: Partial<FeedbackText>) => void;
-  disabled?: boolean;
-}
+const COPY_BTN =
+  'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 hover:border-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 
-/** The three parts of a comment as three editable fields, plus a button that copies them as one text for the center's own system. */
-export function ThreePartEditor({ value, onChange, disabled }: ThreePartEditorProps) {
+/** Green "Sao chép" button, meant to sit beside the (indigo) generate button. */
+export function CopyFeedbackButton({ value }: { value: FeedbackText }) {
   const showToast = useToastStore((s) => s.show);
-
   async function copy() {
     try {
       await copyRich(feedbackToHtml(value), feedbackToPlainText(value));
@@ -58,7 +54,41 @@ export function ThreePartEditor({ value, onChange, disabled }: ThreePartEditorPr
       showToast('Không sao chép được, hãy bôi đen rồi sao chép thủ công.', 'rose', 'fa-solid fa-triangle-exclamation');
     }
   }
+  return (
+    <button type="button" disabled={!hasFeedbackText(value)} onClick={copy} title="Sao chép nhận xét để dán vào hệ thống của trung tâm" className={COPY_BTN}>
+      <i className="fa-solid fa-copy text-[11px]" />
+      Sao chép
+    </button>
+  );
+}
 
+/** Same, for the class-wide comment. */
+export function CopyClassButton({ value }: { value: string }) {
+  const showToast = useToastStore((s) => s.show);
+  async function copy() {
+    try {
+      await copyRich(classTextToHtml(value), classTextToPlain(value));
+      showToast('Đã sao chép nhận xét chung.', 'emerald');
+    } catch {
+      showToast('Không sao chép được, hãy bôi đen rồi sao chép thủ công.', 'rose', 'fa-solid fa-triangle-exclamation');
+    }
+  }
+  return (
+    <button type="button" disabled={!value.trim()} onClick={copy} title="Sao chép nhận xét chung" className={COPY_BTN}>
+      <i className="fa-solid fa-copy text-[11px]" />
+      Sao chép
+    </button>
+  );
+}
+
+interface ThreePartEditorProps {
+  value: FeedbackText;
+  onChange: (patch: Partial<FeedbackText>) => void;
+  disabled?: boolean;
+}
+
+/** The three parts of a comment as three editable fields. Copying lives beside the generate button (see `CopyFeedbackButton`). */
+export function ThreePartEditor({ value, onChange, disabled }: ThreePartEditorProps) {
   return (
     <div className="space-y-3">
       {PARTS.map((part) => (
@@ -77,34 +107,12 @@ export function ThreePartEditor({ value, onChange, disabled }: ThreePartEditorPr
           />
         </label>
       ))}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!hasFeedbackText(value)}
-          onClick={copy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <i className="fa-solid fa-copy text-[11px]" />
-          Sao chép
-        </button>
-      </div>
     </div>
   );
 }
 
 /** The class-wide comment: one paragraph, ready to send as it is. */
 export function ClassTextEditor({ value, onChange, disabled }: { value: string; onChange: (text: string) => void; disabled?: boolean }) {
-  const showToast = useToastStore((s) => s.show);
-
-  async function copy() {
-    try {
-      await copyRich(classTextToHtml(value), classTextToPlain(value));
-      showToast('Đã sao chép nhận xét chung.', 'emerald');
-    } catch {
-      showToast('Không sao chép được, hãy bôi đen rồi sao chép thủ công.', 'rose', 'fa-solid fa-triangle-exclamation');
-    }
-  }
-
   return (
     <div className="space-y-2">
       <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
@@ -119,17 +127,6 @@ export function ClassTextEditor({ value, onChange, disabled }: { value: string; 
         placeholder="Mỗi đoạn một dòng, không gạch đầu dòng: điểm nổi bật của cả lớp, điều cần rèn thêm và việc nên làm tiếp…"
         className={FIELD_CLASS}
       />
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!value.trim()}
-          onClick={copy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <i className="fa-solid fa-copy text-[11px]" />
-          Sao chép
-        </button>
-      </div>
     </div>
   );
 }

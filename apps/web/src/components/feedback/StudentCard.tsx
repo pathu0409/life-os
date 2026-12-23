@@ -15,7 +15,7 @@ import {
   type StudentFeedback,
 } from '@life-os/core';
 import { ATTENDANCE_META, FIELD_CLASS, SCORE_ACTIVE, SCORE_IDLE } from './feedbackStyle';
-import { ThreePartEditor } from './ThreePartEditor';
+import { CopyFeedbackButton, ThreePartEditor } from './ThreePartEditor';
 
 export function AttendanceToggle({
   value,
@@ -238,6 +238,7 @@ export function StudentEditor(props: StudentCardProps) {
                 <i className={`fa-solid ${busy ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'} text-[11px]`} />
                 {busy ? 'Đang viết…' : done ? 'Tạo lại' : 'Tạo nhận xét'}
               </button>
+              <CopyFeedbackButton value={feedback} />
             </div>
             <ThreePartEditor value={feedback} onChange={props.onText} disabled={busy} />
           </div>

@@ -103,8 +103,9 @@ const TIMELINE_MAX_PER_ROW = 400;
  * the number the person typed in, not whatever happens to be left.
  */
 export function buildClassTimeline(tasks: Task[], key: ClassKey, candidate?: Task): ClassTimeline {
-  const rows = tasks.filter((t) => sameClass(t, key) && t.id !== candidate?.id);
-  if (candidate && sameClass(candidate, key)) rows.push(candidate);
+  // A judging session is not one of the class's own sessions: it takes no number and does not count toward x/N.
+  const rows = tasks.filter((t) => sameClass(t, key) && t.id !== candidate?.id && !t.isJudge);
+  if (candidate && sameClass(candidate, key) && !candidate.isJudge) rows.push(candidate);
 
   const sessions: ClassSession[] = [];
   for (const row of rows) {

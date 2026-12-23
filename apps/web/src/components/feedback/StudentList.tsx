@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { AttendanceStatus } from '@life-os/core';
 
 export type StudentStatus = 'unmarked' | 'absent' | 'done' | 'scored' | 'carried' | 'stale' | 'todo';
@@ -71,61 +70,23 @@ export interface StudentListRow {
   sub: string;
 }
 
-/** The left column: one coloured tile per student — commented, waiting, absent or not yet checked in. */
+/**
+ * The left column: one coloured tile per student — commented, waiting, absent or not yet checked in.
+ * The order is the roster's; it is changed only in the class's "Học viên & bài tập" tab.
+ */
 export function StudentList({
   rows,
   selectedId,
   onSelect,
-  onMove,
 }: {
   rows: StudentListRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  /** Moves a student one place up or down; the order is the roster's, shared with attendance and homework. */
-  onMove?: (id: string, delta: -1 | 1) => void;
 }) {
-  const [arranging, setArranging] = useState(false);
-  const counts = rows.reduce<Record<StudentStatus, number>>(
-    (acc, r) => ({ ...acc, [r.status]: acc[r.status] + 1 }),
-    { unmarked: 0, absent: 0, done: 0, scored: 0, carried: 0, stale: 0, todo: 0 }
-  );
   return (
     <div className="space-y-2.5">
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-        {(['done', 'scored', 'todo', 'absent', 'unmarked'] as const).map((s) => (
-          <span key={s} className="inline-flex items-center gap-1">
-            <span className={`w-2 h-2 rounded-full ${STATUS_META[s].dot}`} />
-            {STATUS_META[s].label} {counts[s]}
-          </span>
-        ))}
-        {(['carried', 'stale'] as const).map(
-          (s) =>
-            counts[s] > 0 && (
-              <span key={s} className="inline-flex items-center gap-1">
-                <span className={`w-2 h-2 rounded-full ${STATUS_META[s].dot}`} />
-                {STATUS_META[s].label} {counts[s]}
-              </span>
-            )
-        )}
-      </div>
-      {onMove && (
-        <button
-          type="button"
-          onClick={() => setArranging((v) => !v)}
-          aria-pressed={arranging}
-          title="Đổi thứ tự học viên cho giống hệ thống của trung tâm"
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
-            arranging
-              ? 'bg-indigo-600 border-indigo-600 text-white'
-              : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-          }`}
-        >
-          <i className="fa-solid fa-arrow-up-wide-short text-[10px]" />
-          {arranging ? 'Xong sắp xếp' : 'Sắp xếp thứ tự'}
-        </button>
-      )}
       <ul className="space-y-1.5 max-h-[calc(100vh-13rem)] overflow-y-auto pr-0.5">
-        {rows.map((r, i) => {
+        {rows.map((r) => {
           const meta = STATUS_META[r.status];
           const active = r.id === selectedId;
           return (
@@ -147,28 +108,6 @@ export function StudentList({
                 </span>
                 <i className={`fa-solid ${meta.icon} text-sm shrink-0`} title={meta.label} />
               </button>
-              {arranging && onMove && (
-                <span className="flex flex-col justify-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    disabled={i === 0}
-                    onClick={() => onMove(r.id, -1)}
-                    aria-label={`Đưa ${r.name} lên`}
-                    className="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <i className="fa-solid fa-chevron-up text-[11px]" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={i === rows.length - 1}
-                    onClick={() => onMove(r.id, 1)}
-                    aria-label={`Đưa ${r.name} xuống`}
-                    className="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <i className="fa-solid fa-chevron-down text-[11px]" />
-                  </button>
-                </span>
-              )}
             </li>
           );
         })}

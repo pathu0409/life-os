@@ -290,6 +290,7 @@ export function TaskModal({
   const [isMakeup, setIsMakeup] = useState(false);
   // "Supply" (dạy thay 1 buổi) leaves no flag on the row — it is a one-off — so the form remembers the choice itself.
   const [supplyKind, setSupplyKind] = useState(false);
+  const [isJudge, setIsJudge] = useState(false);
   const [detachedFromId, setDetachedFromId] = useState<string | null>(null);
   // The session this new task stands in for, when opened from "dời buổi".
   const [replaces, setReplaces] = useState<SessionRef | null>(null);
@@ -328,6 +329,7 @@ export function TaskModal({
     setRenamingTitle(false);
     setReplaces(taskId ? null : (duplicateSeed?.replaces ?? null));
     setSupplyKind(false);
+    setIsJudge(false);
 
     if (taskId) {
       const task = tasks.find((t) => t.id === taskId);
@@ -358,6 +360,7 @@ export function TaskModal({
       setPeriodCount(task.periodCount);
       setEarningOverride(task.earningOverride);
       setIsMakeup(task.isMakeup);
+      setIsJudge(task.isJudge ?? false);
       setDetachedFromId(task.detachedFromId);
     } else {
       // A duplicate / make-up arrives already filed under its class.
@@ -598,6 +601,7 @@ export function TaskModal({
       periodCount: paid ? periodCount : null,
       earningOverride: paid ? earningOverride : null,
       isMakeup: paid && isMakeup,
+      isJudge: isJudge && !isRecurring,
       detachedFromId,
       checklistDone,
     };
@@ -662,7 +666,7 @@ export function TaskModal({
   const ownNumber = ownSessions.find((s) => s.dateStr === date)?.number ?? ownSessions[0]?.number ?? null;
   const rowFirstNumber = ownSessions[0]?.number ?? null;
 
-  const classKind: ClassKind | null = isMakeup ? 'makeup' : isRecurring ? 'lec' : supplyKind ? 'supply' : null;
+  const classKind: ClassKind | null = isJudge ? 'judge' : isMakeup ? 'makeup' : isRecurring ? 'lec' : supplyKind ? 'supply' : null;
 
   // The sessions a make-up can stand in for: still-running ones of the class, taken from the real calendar (the
   // one for the form already leaves the chosen session out, which would make it vanish from its own list).
@@ -676,6 +680,7 @@ export function TaskModal({
 
   function chooseClassKind(next: ClassKind | null) {
     setSupplyKind(next === 'supply');
+    setIsJudge(next === 'judge');
     if (next !== 'makeup') {
       setIsMakeup(false);
       setReplaces(null);

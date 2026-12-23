@@ -27,6 +27,7 @@ export interface TaskRow {
   period_count: number | string | null;
   earning_override: number | string | null;
   is_makeup: boolean | null;
+  is_judge?: boolean | null;
   detached_from_id: string | null;
   checklist_done: Record<string, string[]> | null;
   created_at?: string;
@@ -90,6 +91,7 @@ export function rowToTask(row: TaskRow): Task {
     periodCount: toNumber(row.period_count),
     earningOverride: toNumber(row.earning_override),
     isMakeup: row.is_makeup ?? false,
+    isJudge: row.is_judge ?? false,
     detachedFromId: row.detached_from_id,
     checklistDone: toChecklistDone(row.checklist_done),
     createdAt: row.created_at,
@@ -127,6 +129,8 @@ function taskInputToRow(userId: string, input: TaskInput): Partial<TaskRow> & { 
   // schedule cannot be saved at all until migration 0010 runs. The schedule
   // matters more than the ticks.
   if (!hasChecklistColumns()) delete row.checklist_done;
+  // Only sent when set: a database that has not run the judge migration yet must keep saving ordinary sessions.
+  if (input.isJudge) row.is_judge = true;
   return row;
 }
 

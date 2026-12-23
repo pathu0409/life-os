@@ -245,6 +245,9 @@ function buildBody(req: any): string | null {
       'Đánh giá của giáo viên theo từng tiêu chí (đã được giáo viên duyệt):',
       ...lines,
       homeworkLine(req.homework),
+      req.homeworkOff
+        ? 'Giáo viên chọn KHÔNG nhắc bài tập về nhà trong nhận xét này: không viết gì về bài tập về nhà, việc nộp bài hay làm bài ở nhà, ở bất kỳ phần nào (kể cả lời khuyên).'
+        : '',
       // Final-product sessions carry no homework record: only the form's own criterion says whether the product was worked on at home.
       !req.homework && (req.criteria ?? []).some((c: any) => /ở nhà|tại nhà/i.test(String(c.label)))
         ? 'Việc làm sản phẩm ở nhà trong tuần chỉ dựa vào đúng tiêu chí có chữ "nhà" ở trên do giáo viên đánh giá. Không nhắc đến bảng bài tập, số bài hay số buổi nộp.'

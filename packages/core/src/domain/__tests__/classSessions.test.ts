@@ -70,6 +70,14 @@ describe('buildClassTimeline — numbering', () => {
     ]);
   });
 
+  it('a judging session takes no number and leaves the course untouched', () => {
+    const judge = makeTask({ id: 'judge', date: '2026-07-29', startTime: '14:00', endTime: '15:00', isJudge: true });
+    expect(numbersOf([course, judge])).toEqual(numbersOf([course]));
+    const progress = classProgress([course, judge], KEY, '2026-08-01');
+    expect(progress.held).toBe(2);
+    expect(progress.scheduled).toBe(4);
+  });
+
   it('orders two sessions on one day by start time', () => {
     const later = makeTask({ id: 'later', date: '2026-07-27', startTime: '14:00', endTime: '15:00' });
     const timeline = buildClassTimeline([course, later], KEY);
